@@ -3,6 +3,7 @@ import CoreGraphics
 import Foundation
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 struct ItemSelectionTests {
@@ -103,7 +104,7 @@ struct GridLayoutTests {
         (200, 1),
         (416, 2),
         (632, 3),
-        (2000, 9)
+        (2000, 9),
     ])
     func columnCount(width: CGFloat, expected: Int) {
         #expect(GridLayout.columnCount(width: width, minimum: 200, spacing: 16) == expected)
@@ -124,7 +125,7 @@ struct ShortestTurnTests {
         (.twoSeventy, .zero, 90),
         (.zero, .twoSeventy, -90),
         (.zero, .oneEighty, 180),
-        (.oneEighty, .oneEighty, 0)
+        (.oneEighty, .oneEighty, 0),
     ])
     func shortestTurn(from: RotationAngle, to: RotationAngle, expected: Int) {
         #expect(from.shortestTurn(to: to) == expected)
@@ -137,7 +138,8 @@ struct WorkspaceItemTests {
     }
 
     @Test func exposesKindNameAndSource() {
-        let pdf = PDFItem(url: URL(fileURLWithPath: "/tmp/a.pdf"), rotationAngle: .ninety, pageRotations: [1: .oneEighty])
+        let pdf = PDFItem(
+            url: URL(fileURLWithPath: "/tmp/a.pdf"), rotationAngle: .ninety, pageRotations: [1: .oneEighty])
         let item = WorkspaceItem.pdf(pdf)
         #expect(item.kind == .pdf)
         #expect(item.name == "a.pdf")
@@ -163,7 +165,7 @@ struct WorkspaceItemTests {
         let items: [WorkspaceItem] = [
             .pdf(PDFItem(url: URL(fileURLWithPath: "/tmp/a.pdf"))),
             .image(image("b")),
-            .pdf(PDFItem(url: URL(fileURLWithPath: "/tmp/c.pdf")))
+            .pdf(PDFItem(url: URL(fileURLWithPath: "/tmp/c.pdf"))),
         ]
         #expect(items.targets(selection: []) == items)
         #expect(items.targets(selection: [items[2].id, items[0].id]) == [items[0], items[2]])
@@ -185,7 +187,7 @@ struct DocumentComposerTests {
         let result = composer.combine([
             .image(TestFixtures.samplePNG, .ninety),
             .pdf(TestFixtures.samplePDF, PDFRotation(file: .oneEighty)),
-            .pdf(TestFixtures.sample2PDF, .none)
+            .pdf(TestFixtures.sample2PDF, .none),
         ])
         let document = try #require(result.document)
         #expect(result.skippedURLs.isEmpty)
@@ -204,7 +206,7 @@ struct DocumentComposerTests {
     @Test func splitsPDFPagesAndImagesIntoSinglePages() {
         let result = composer.split([
             .pdf(TestFixtures.samplePDF, .none),
-            .image(TestFixtures.samplePNG, .zero)
+            .image(TestFixtures.samplePNG, .zero),
         ])
         let pdfPages = pageCount(TestFixtures.samplePDF)
         #expect(result.pages.count == pdfPages + 1)

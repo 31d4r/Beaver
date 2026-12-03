@@ -256,7 +256,8 @@ struct MobileMainView: View {
                 reactor.send(.addFiles(result.urls))
             }
             if result.failedCount > 0 {
-                reactor.send(.showAlert(message: DesignSystem.Mobile.photosFailed(result.failedCount), success: false))
+                reactor.send(
+                    .showAlert(message: DesignSystem.Mobile.photosFailed(result.failedCount), success: false))
             }
         }
     }

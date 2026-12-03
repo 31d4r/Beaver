@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import Testing
 import UniformTypeIdentifiers
+
 @testable import Beaver
 
 @MainActor
@@ -32,11 +33,14 @@ struct ReactorPageExportTests {
         await reactor.action(.perform(.exportPNG))
 
         #expect(panels.requestedFolderNames == ["sample_images"])
-        #expect(export.calls == [.exportPageImages(
-            sources: [PageExportSource(url: TestFixtures.samplePDF)],
-            format: .png,
-            directory: directory
-        )])
+        #expect(
+            export.calls == [
+                .exportPageImages(
+                    sources: [PageExportSource(url: TestFixtures.samplePDF)],
+                    format: .png,
+                    directory: directory
+                )
+            ])
         #expect(reactor.state.activity == nil)
         #expect(reactor.state.exportAlert == ExportAlert(message: "done", isSuccess: true))
     }
@@ -52,11 +56,14 @@ struct ReactorPageExportTests {
 
         await reactor.action(.perform(.exportJPEG))
 
-        #expect(export.calls == [.exportPageImages(
-            sources: [PageExportSource(url: TestFixtures.samplePDF, rotation: PDFRotation(file: .ninety))],
-            format: .jpeg,
-            directory: directory
-        )])
+        #expect(
+            export.calls == [
+                .exportPageImages(
+                    sources: [PageExportSource(url: TestFixtures.samplePDF, rotation: PDFRotation(file: .ninety))],
+                    format: .jpeg,
+                    directory: directory
+                )
+            ])
     }
 
     @Test func cancellingTheFolderPanelExportsNothing() async {
@@ -74,12 +81,17 @@ struct ReactorPageExportTests {
 
     @Test func imageExportsNeedAPDF() {
         let reactor = makeReactor(panels: MockSaveLocationProvider(), export: MockExportService())
-        let images = [WorkspaceItem.image(ImageItem(url: TestFixtures.samplePNG, thumbnail: TestImages.solid(width: 4, height: 4)))]
+        let images = [
+            WorkspaceItem.image(
+                ImageItem(url: TestFixtures.samplePNG, thumbnail: TestImages.solid(width: 4, height: 4)))
+        ]
 
-        #expect(DocumentAction.exportPNG.availability(for: images, selection: false, isBusy: false)
-            == .unavailable(.needsPDFForImages(selection: false)))
-        #expect(DocumentAction.exportJPEG.availability(for: images, selection: true, isBusy: false)
-            == .unavailable(.needsPDFForImages(selection: true)))
+        #expect(
+            DocumentAction.exportPNG.availability(for: images, selection: false, isBusy: false)
+                == .unavailable(.needsPDFForImages(selection: false)))
+        #expect(
+            DocumentAction.exportJPEG.availability(for: images, selection: true, isBusy: false)
+                == .unavailable(.needsPDFForImages(selection: true)))
         #expect(!reactor.state.availability(of: .exportPNG).isAvailable)
     }
 
@@ -97,11 +109,14 @@ struct ReactorPageExportTests {
         #expect(panels.requestedNames == ["sample_page-2.png"])
         #expect(panels.requestedTypes == [.png])
         #expect(panels.requestedFolderNames.isEmpty)
-        #expect(export.calls == [.exportPages(
-            source: PageExportSource(url: TestFixtures.samplePDF, pages: [1]),
-            format: .png,
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .exportPages(
+                    source: PageExportSource(url: TestFixtures.samplePDF, pages: [1]),
+                    format: .png,
+                    destination: destination
+                )
+            ])
     }
 
     @Test func selectedPagesAsAPDFAreNamedForThePages() async throws {
@@ -131,11 +146,14 @@ struct ReactorPageExportTests {
         await reactor.action(.exportPages(id: try pdfID(reactor), pages: [1, 0], format: .jpeg))
 
         #expect(panels.requestedNames.isEmpty)
-        #expect(export.calls == [.exportPageImages(
-            sources: [PageExportSource(url: TestFixtures.samplePDF, pages: [1, 0])],
-            format: .jpeg,
-            directory: directory
-        )])
+        #expect(
+            export.calls == [
+                .exportPageImages(
+                    sources: [PageExportSource(url: TestFixtures.samplePDF, pages: [1, 0])],
+                    format: .jpeg,
+                    directory: directory
+                )
+            ])
     }
 
     @Test func singlePagePDFAsImageIsOneFile() async throws {
@@ -151,7 +169,8 @@ struct ReactorPageExportTests {
         await reactor.action(.perform(.exportPNG))
 
         #expect(panels.requestedNames == ["receipt_page-1.png"])
-        #expect(export.calls == [.exportPages(source: PageExportSource(url: url), format: .png, destination: destination)])
+        #expect(
+            export.calls == [.exportPages(source: PageExportSource(url: url), format: .png, destination: destination)])
     }
 
     @Test func thePageViewClosesBeforeTheExportStarts() async throws {
@@ -203,10 +222,12 @@ struct ReactorPageExportTests {
 
         #expect(panels.requestedFolderNames.isEmpty)
         #expect(export.calls.isEmpty)
-        #expect(reactor.state.exportAlert == ExportAlert(
-            message: DesignSystem.Alerts.pageExportFailed(.locked(locked)),
-            isSuccess: false
-        ))
+        #expect(
+            reactor.state.exportAlert
+                == ExportAlert(
+                    message: DesignSystem.Alerts.pageExportFailed(.locked(locked)),
+                    isSuccess: false
+                ))
     }
 
     @Test func noPagesChosenIsAnError() async throws {

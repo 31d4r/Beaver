@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// Checks that the string catalog ships with the app and its plural rules apply.
@@ -82,7 +83,10 @@ struct LocalizationTests {
             (DesignSystem.Workspace.addFiles, DesignSystem.Help.addFiles),
             (DesignSystem.Workspace.rotateLeft, DesignSystem.Help.rotateLeft),
             (DesignSystem.Workspace.rotateRight, DesignSystem.Help.rotateRight),
-            (DesignSystem.Actions.title(.merge), DesignSystem.Help.action(.merge, .available(count: 2, selection: true))),
+            (
+                DesignSystem.Actions.title(.merge),
+                DesignSystem.Help.action(.merge, .available(count: 2, selection: true))
+            ),
             (DesignSystem.Actions.title(.split), DesignSystem.Help.action(.split, .unavailable(.busy))),
             (DesignSystem.Workspace.rotateAllLeft, DesignSystem.Help.rotateMenuItem(.left, selection: false)),
             (DesignSystem.Workspace.remove, DesignSystem.Help.remove),
@@ -97,7 +101,6 @@ struct LocalizationTests {
             #expect(pair.help.hasPrefix(pair.label), "\(pair.help) doesn't start with \(pair.label)")
         }
     }
-
 
     // MARK: - Catalog completeness
 
@@ -135,7 +138,8 @@ struct LocalizationTests {
                     continue
                 }
                 if let variations = loc["variations"] as? [String: Any],
-                   let plural = variations["plural"] as? [String: Any] {
+                    let plural = variations["plural"] as? [String: Any]
+                {
                     let needed = pluralForms[lang] ?? ["one", "other"]
                     let have = Set(plural.keys)
                     if !needed.isSubset(of: have) {
@@ -143,8 +147,9 @@ struct LocalizationTests {
                     }
                     for form in needed {
                         guard let node = plural[form] as? [String: Any],
-                              let unit = node["stringUnit"] as? [String: Any],
-                              let value = unit["value"] as? String else {
+                            let unit = node["stringUnit"] as? [String: Any],
+                            let value = unit["value"] as? String
+                        else {
                             problems.append("\(key): \(lang).\(form) missing value")
                             continue
                         }
@@ -152,12 +157,16 @@ struct LocalizationTests {
                         // Compare against the English form of the same name when present, else "other".
                         let enPlural = (en["variations"] as? [String: Any])?["plural"] as? [String: Any]
                         let enForm = (enPlural?[form] ?? enPlural?["other"] ?? enPlural?["one"]) as? [String: Any]
-                        let enValue = (enForm?["stringUnit"] as? [String: Any])?["value"] as? String
+                        let enValue =
+                            (enForm?["stringUnit"] as? [String: Any])?["value"] as? String
                             ?? Self.primaryValue(en)
                         if Self.formatTokens(in: enValue) != tokens {
-                            problems.append("\(key): \(lang).\(form) tokens \(tokens) != \(Self.formatTokens(in: enValue))")
+                            problems.append(
+                                "\(key): \(lang).\(form) tokens \(tokens) != \(Self.formatTokens(in: enValue))")
                         }
-                        if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                            !enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        {
                             problems.append("\(key): \(lang).\(form) empty")
                         }
                     }
@@ -167,7 +176,8 @@ struct LocalizationTests {
                     }
                     let enValue = Self.primaryValue(en)
                     if value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                       !enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        !enValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    {
                         problems.append("\(key): \(lang) empty")
                     }
                 } else {
@@ -175,7 +185,10 @@ struct LocalizationTests {
                 }
             }
         }
-        #expect(problems.isEmpty, "\(problems.prefix(20).joined(separator: "\n"))\(problems.count > 20 ? "\n… +\(problems.count - 20) more" : "")")
+        #expect(
+            problems.isEmpty,
+            "\(problems.prefix(20).joined(separator: "\n"))\(problems.count > 20 ? "\n… +\(problems.count - 20) more" : "")"
+        )
     }
 
     /// Spot-check catalog plural copy for the new locales (CLDR categories, not Bundle lookup).
@@ -226,10 +239,11 @@ struct LocalizationTests {
             return value
         }
         if let variations = localization["variations"] as? [String: Any],
-           let plural = variations["plural"] as? [String: Any],
-           let other = plural["other"] as? [String: Any],
-           let unit = other["stringUnit"] as? [String: Any],
-           let value = unit["value"] as? String {
+            let plural = variations["plural"] as? [String: Any],
+            let other = plural["other"] as? [String: Any],
+            let unit = other["stringUnit"] as? [String: Any],
+            let value = unit["value"] as? String
+        {
             return value
         }
         return ""

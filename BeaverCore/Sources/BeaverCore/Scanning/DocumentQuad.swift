@@ -87,7 +87,9 @@ public struct DocumentQuad: Hashable, Sendable {
         let p = corners
         var sign = 0.0
         for index in 0..<4 {
-            let a = p[index], b = p[(index + 1) % 4], c = p[(index + 2) % 4]
+            let a = p[index]
+            let b = p[(index + 1) % 4]
+            let c = p[(index + 2) % 4]
             let cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)
             guard abs(cross) > .ulpOfOne else { return false }
             if sign == 0 {
@@ -104,7 +106,8 @@ public struct DocumentQuad: Hashable, Sendable {
         let p = corners
         var sum = 0.0
         for index in 0..<4 {
-            let a = p[index], b = p[(index + 1) % 4]
+            let a = p[index]
+            let b = p[(index + 1) % 4]
             sum += a.x * b.y - b.x * a.y
         }
         return abs(sum) / 2

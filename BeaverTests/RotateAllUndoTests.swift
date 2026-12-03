@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 struct UndoHistoryTests {
@@ -49,7 +50,8 @@ struct RotateAllUndoTests {
     private func makePDFReactor(export: MockExportService = MockExportService()) -> BeaverReactor {
         let panels = MockSaveLocationProvider()
         panels.saveURL = destination
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         reactor.action(.setPDFs([PDFItem(url: TestFixtures.samplePDF), PDFItem(url: TestFixtures.sample2PDF)]))
         return reactor
     }
@@ -227,11 +229,14 @@ struct RotateAllUndoTests {
         export.release()
         await running.value
         #expect(reactor.state.canUndo)
-        #expect(export.calls == [.merge(
-            urls: urls,
-            rotations: [PDFRotation(file: .ninety), PDFRotation(file: .ninety)],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .merge(
+                    urls: urls,
+                    rotations: [PDFRotation(file: .ninety), PDFRotation(file: .ninety)],
+                    destination: destination
+                )
+            ])
     }
 
     // MARK: - Menu titles

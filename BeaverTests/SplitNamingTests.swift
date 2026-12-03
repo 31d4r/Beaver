@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 @Suite("Split file naming")
@@ -13,11 +14,12 @@ struct SplitNamingTests {
             rotationAngles: [:]
         ).pages
 
-        #expect(split.map(\.fileName) == [
-            "sample_page-1.pdf",
-            "sample_page-2.pdf",
-            "sample2_page-1.pdf",
-        ])
+        #expect(
+            split.map(\.fileName) == [
+                "sample_page-1.pdf",
+                "sample_page-2.pdf",
+                "sample2_page-1.pdf",
+            ])
     }
 
     @Test("Existing files are never overwritten")
@@ -52,10 +54,11 @@ struct SplitNamingTests {
 
         _ = writer.savePDFDocuments(pages, to: URL(fileURLWithPath: "/tmp/beaver-out"))
 
-        #expect(io.writtenURLs.map(\.lastPathComponent) == [
-            "report_page-1.pdf",
-            "report_page-1 (2).pdf",
-        ])
+        #expect(
+            io.writtenURLs.map(\.lastPathComponent) == [
+                "report_page-1.pdf",
+                "report_page-1 (2).pdf",
+            ])
     }
 
     @Test("Writing to a real folder keeps the original file intact")

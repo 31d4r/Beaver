@@ -40,7 +40,8 @@ struct TextRecognitionTests {
         let upright = try #require(Self.page(text: "RotateMe", size: CGSize(width: 400, height: 300)))
         let rotated = try #require(Self.rotate(upright, by: .ninety))
         let recognized = try await TextRecognizer.recognize(in: rotated)
-        #expect(recognized.string.lowercased().contains("rotateme") || recognized.string.lowercased().contains("rotate"))
+        #expect(
+            recognized.string.lowercased().contains("rotateme") || recognized.string.lowercased().contains("rotate"))
 
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("BeaverOCR-rot-\(UUID().uuidString).pdf")
@@ -90,16 +91,19 @@ struct TextRecognitionTests {
 
     /// White page with black text drawn near the centre.
     private static func page(text: String, size: CGSize) -> CGImage? {
-        let width = Int(size.width), height = Int(size.height)
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        let width = Int(size.width)
+        let height = Int(size.height)
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         context.setFillColor(CGColor(gray: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
         context.textMatrix = .identity
@@ -107,10 +111,11 @@ struct TextRecognitionTests {
         let font = CTFontCreateWithName("Helvetica-Bold" as CFString, size.height * 0.35, nil)
         let attributes: [NSAttributedString.Key: Any] = [
             .font: font,
-            .foregroundColor: CGColor(gray: 0, alpha: 1)
+            .foregroundColor: CGColor(gray: 0, alpha: 1),
         ]
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
-        var ascent: CGFloat = 0, descent: CGFloat = 0
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
         let lineWidth = CTLineGetTypographicBounds(line, &ascent, &descent, nil)
         context.textPosition = CGPoint(
             x: (size.width - CGFloat(lineWidth)) / 2,
@@ -123,15 +128,17 @@ struct TextRecognitionTests {
     private static func rotate(_ image: CGImage, by rotation: RotationAngle) -> CGImage? {
         let size = CGSize(width: image.width, height: image.height)
         let rotated = rotation.rotatedSize(size)
-        guard let context = CGContext(
-            data: nil,
-            width: Int(rotated.width),
-            height: Int(rotated.height),
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: Int(rotated.width),
+                height: Int(rotated.height),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         context.concatenate(rotation.drawingTransform(for: size))
         context.draw(image, in: CGRect(origin: .zero, size: size))
         return context.makeImage()

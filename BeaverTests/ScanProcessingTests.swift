@@ -115,7 +115,9 @@ struct ScanFilterTests {
     }
 
     @Test func grayscaleHasNoColour() throws {
-        let image = ScanImages.make(width: 200, height: 200, background: CGColor(red: 0.9, green: 0.8, blue: 0.6, alpha: 1)) { context in
+        let image = ScanImages.make(
+            width: 200, height: 200, background: CGColor(red: 0.9, green: 0.8, blue: 0.6, alpha: 1)
+        ) { context in
             context.setFillColor(CGColor(red: 0.8, green: 0.1, blue: 0.1, alpha: 1))
             context.fill(CGRect(x: 90, y: 90, width: 8, height: 30))
         }
@@ -305,7 +307,7 @@ struct ScanFileNameTests {
         ("Receipts/Nov", "Receipts-Nov"),
         ("  Lease.pdf ", "Lease"),
         ("10:30 notes", "10.30 notes"),
-        (".hidden", "hidden")
+        (".hidden", "hidden"),
     ])
     func cleansTypedNames(input: String, expected: String) {
         #expect(ScanFileName.sanitized(input) == expected)

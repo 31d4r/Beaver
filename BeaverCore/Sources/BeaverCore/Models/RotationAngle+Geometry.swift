@@ -1,30 +1,30 @@
 import CoreGraphics
 
-public extension RotationAngle {
+extension RotationAngle {
     /// Builds an angle from any number of degrees, rounded down to a quarter turn.
-    init(normalizing degrees: Int) {
+    public init(normalizing degrees: Int) {
         let normalized = Self.normalized(degrees)
         self = RotationAngle(rawValue: normalized - normalized % 90) ?? .zero
     }
 
     /// Whether the angle swaps width and height.
-    var isQuarterTurn: Bool {
+    public var isQuarterTurn: Bool {
         self == .ninety || self == .twoSeventy
     }
 
     /// This angle followed by `other`.
-    func adding(_ other: RotationAngle) -> RotationAngle {
+    public func adding(_ other: RotationAngle) -> RotationAngle {
         RotationAngle(normalizing: degrees + other.degrees)
     }
 
     /// The size of a `size` rectangle after turning it clockwise by this angle.
-    func rotatedSize(_ size: CGSize) -> CGSize {
+    public func rotatedSize(_ size: CGSize) -> CGSize {
         isQuarterTurn ? CGSize(width: size.height, height: size.width) : size
     }
 
     /// Maps a rectangle at the origin with `size` onto a `rotatedSize(size)` rectangle,
     /// turned clockwise by this angle. Core Graphics coordinates (y up).
-    func drawingTransform(for size: CGSize) -> CGAffineTransform {
+    public func drawingTransform(for size: CGSize) -> CGAffineTransform {
         switch self {
         case .zero:
             return .identity

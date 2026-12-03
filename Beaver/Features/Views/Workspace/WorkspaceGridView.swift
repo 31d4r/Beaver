@@ -8,7 +8,8 @@ import SwiftUI
 struct WorkspaceGridView: View {
     @EnvironmentObject private var reactor: BeaverReactor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AppStorage(DesignSystem.Layout.thumbnailSizeKey) private var thumbnailSize = DesignSystem.Layout.defaultThumbnailSize
+    @AppStorage(DesignSystem.Layout.thumbnailSizeKey) private var thumbnailSize = DesignSystem.Layout
+        .defaultThumbnailSize
     @FocusState private var isFocused: Bool
     @State private var columnCount = 1
 
@@ -74,7 +75,11 @@ struct WorkspaceGridView: View {
 
     private var grid: some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: cellWidth, maximum: cellWidth * Constants.cellStretch), spacing: DesignSystem.Spacing.gridSpacing, alignment: .top)],
+            columns: [
+                GridItem(
+                    .adaptive(minimum: cellWidth, maximum: cellWidth * Constants.cellStretch),
+                    spacing: DesignSystem.Spacing.gridSpacing, alignment: .top)
+            ],
             spacing: DesignSystem.Spacing.gridSpacing
         ) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -98,10 +103,12 @@ struct WorkspaceGridView: View {
         .onTapGesture(count: 2) {
             reactor.action(.open(id: item.id))
         }
-        .simultaneousGesture(TapGesture().onEnded {
-            isFocused = true
-            reactor.action(.select(item.id, Self.currentModifier))
-        })
+        .simultaneousGesture(
+            TapGesture().onEnded {
+                isFocused = true
+                reactor.action(.select(item.id, Self.currentModifier))
+            }
+        )
         .accessibilityAction(.default) {
             isFocused = true
             reactor.action(.select(item.id, Self.currentModifier))
@@ -159,10 +166,10 @@ struct WorkspaceGridView: View {
     }
 }
 
-private extension View {
+extension View {
     /// Delete and Edit > Select All while the grid has focus, on the Mac.
     @ViewBuilder
-    func gridCommands(onDelete: @escaping () -> Void, onSelectAll: @escaping () -> Void) -> some View {
+    fileprivate func gridCommands(onDelete: @escaping () -> Void, onSelectAll: @escaping () -> Void) -> some View {
         #if os(macOS)
         self
             .onDeleteCommand(perform: onDelete)

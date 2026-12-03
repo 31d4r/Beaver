@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import SwiftUI
 import Testing
+
 @testable import Beaver
 
 /// Merge, Split, Convert, Combine and the image exports: when each one applies, what its tooltip says, and the
@@ -27,7 +28,8 @@ struct DocumentActionTests {
         export: MockExportService = MockExportService()
     ) async -> BeaverReactor {
         let reactor = makeReactor(panels: panels, export: export)
-        await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
+        await reactor.action(
+            .addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
         return reactor
     }
 
@@ -39,26 +41,28 @@ struct DocumentActionTests {
 
     @Test func emptyWorkspaceExplainsEveryAction() {
         let state = makeReactor().state
-        #expect(availabilities(state) == [
-            .merge: .unavailable(.needsTwoPDFs(selection: false)),
-            .split: .unavailable(.needsPDF(selection: false)),
-            .convert: .unavailable(.needsImages(selection: false)),
-            .combine: .unavailable(.needsBothKinds(selection: false)),
-            .exportPNG: .unavailable(.needsPDFForImages(selection: false)),
-            .exportJPEG: .unavailable(.needsPDFForImages(selection: false)),
-        ])
+        #expect(
+            availabilities(state) == [
+                .merge: .unavailable(.needsTwoPDFs(selection: false)),
+                .split: .unavailable(.needsPDF(selection: false)),
+                .convert: .unavailable(.needsImages(selection: false)),
+                .combine: .unavailable(.needsBothKinds(selection: false)),
+                .exportPNG: .unavailable(.needsPDFForImages(selection: false)),
+                .exportJPEG: .unavailable(.needsPDFForImages(selection: false)),
+            ])
     }
 
     @Test func mixedWorkspaceWithoutSelection() async {
         let state = await makeMixedReactor().state
-        #expect(availabilities(state) == [
-            .merge: .unavailable(.mergeTakesOnlyPDFs),
-            .split: .available(count: 2, selection: false),
-            .convert: .unavailable(.convertTakesOnlyImages),
-            .combine: .available(count: 4, selection: false),
-            .exportPNG: .available(count: 2, selection: false),
-            .exportJPEG: .available(count: 2, selection: false),
-        ])
+        #expect(
+            availabilities(state) == [
+                .merge: .unavailable(.mergeTakesOnlyPDFs),
+                .split: .available(count: 2, selection: false),
+                .convert: .unavailable(.convertTakesOnlyImages),
+                .combine: .available(count: 4, selection: false),
+                .exportPNG: .available(count: 2, selection: false),
+                .exportJPEG: .available(count: 2, selection: false),
+            ])
         #expect(state.hasBothKinds)
     }
 
@@ -68,28 +72,30 @@ struct DocumentActionTests {
         reactor.action(.select(ids[0], .none))
         reactor.action(.select(ids[2], .command))
 
-        #expect(availabilities(reactor.state) == [
-            .merge: .available(count: 2, selection: true),
-            .split: .available(count: 2, selection: true),
-            .convert: .unavailable(.needsImages(selection: true)),
-            .combine: .unavailable(.needsBothKinds(selection: true)),
-            .exportPNG: .available(count: 2, selection: true),
-            .exportJPEG: .available(count: 2, selection: true),
-        ])
+        #expect(
+            availabilities(reactor.state) == [
+                .merge: .available(count: 2, selection: true),
+                .split: .available(count: 2, selection: true),
+                .convert: .unavailable(.needsImages(selection: true)),
+                .combine: .unavailable(.needsBothKinds(selection: true)),
+                .exportPNG: .available(count: 2, selection: true),
+                .exportJPEG: .available(count: 2, selection: true),
+            ])
     }
 
     @Test func oneSelectedPDF() async {
         let reactor = await makeMixedReactor()
         reactor.action(.select(reactor.state.items[0].id, .none))
 
-        #expect(availabilities(reactor.state) == [
-            .merge: .unavailable(.needsTwoPDFs(selection: true)),
-            .split: .available(count: 1, selection: true),
-            .convert: .unavailable(.needsImages(selection: true)),
-            .combine: .unavailable(.needsBothKinds(selection: true)),
-            .exportPNG: .available(count: 1, selection: true),
-            .exportJPEG: .available(count: 1, selection: true),
-        ])
+        #expect(
+            availabilities(reactor.state) == [
+                .merge: .unavailable(.needsTwoPDFs(selection: true)),
+                .split: .available(count: 1, selection: true),
+                .convert: .unavailable(.needsImages(selection: true)),
+                .combine: .unavailable(.needsBothKinds(selection: true)),
+                .exportPNG: .available(count: 1, selection: true),
+                .exportJPEG: .available(count: 1, selection: true),
+            ])
     }
 
     @Test func selectedImages() async {
@@ -98,14 +104,15 @@ struct DocumentActionTests {
         reactor.action(.select(ids[1], .none))
         reactor.action(.select(ids[3], .command))
 
-        #expect(availabilities(reactor.state) == [
-            .merge: .unavailable(.needsTwoPDFs(selection: true)),
-            .split: .unavailable(.needsPDF(selection: true)),
-            .convert: .available(count: 2, selection: true),
-            .combine: .unavailable(.needsBothKinds(selection: true)),
-            .exportPNG: .unavailable(.needsPDFForImages(selection: true)),
-            .exportJPEG: .unavailable(.needsPDFForImages(selection: true)),
-        ])
+        #expect(
+            availabilities(reactor.state) == [
+                .merge: .unavailable(.needsTwoPDFs(selection: true)),
+                .split: .unavailable(.needsPDF(selection: true)),
+                .convert: .available(count: 2, selection: true),
+                .combine: .unavailable(.needsBothKinds(selection: true)),
+                .exportPNG: .unavailable(.needsPDFForImages(selection: true)),
+                .exportJPEG: .unavailable(.needsPDFForImages(selection: true)),
+            ])
     }
 
     @Test func explicitIDsOverrideTheSelection() async {
@@ -173,11 +180,14 @@ struct DocumentActionTests {
 
         await reactor.action(.perform(.merge))
 
-        #expect(export.calls == [.merge(
-            urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF],
-            rotations: [.none, .none],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .merge(
+                    urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF],
+                    rotations: [.none, .none],
+                    destination: destination
+                )
+            ])
     }
 
     /// Converting never adds its output to the list; the banner offers that instead.
@@ -249,12 +259,13 @@ struct DocumentActionTests {
     // MARK: - Actions menu
 
     @Test func menuListsEveryActionInOrder() {
-        #expect(ActionsMenu.items(for: nil).map(\.title) == [
-            "Add Files…", "Merge PDFs…", "Split PDF…", "Convert to PDF…", "Combine into PDF…",
-            "Export as PNG…", "Export as JPEG…",
-            "Rotate Left", "Rotate Right", "Rotate All Left", "Rotate All Right",
-            "Show Pages…", "Quick Look", "Remove", "Remove All…",
-        ])
+        #expect(
+            ActionsMenu.items(for: nil).map(\.title) == [
+                "Add Files…", "Merge PDFs…", "Split PDF…", "Convert to PDF…", "Combine into PDF…",
+                "Export as PNG…", "Export as JPEG…",
+                "Rotate Left", "Rotate Right", "Rotate All Left", "Rotate All Right",
+                "Show Pages…", "Quick Look", "Remove", "Remove All…",
+            ])
         #expect(ActionsMenu.items(for: nil).allSatisfy { !$0.isEnabled })
     }
 
@@ -297,15 +308,18 @@ struct DocumentActionTests {
             Set(ActionsMenu.items(for: reactor.state).filter(\.isEnabled).map(\.command))
         }
 
-        #expect(enabled() == [
-            .addFiles, .split, .combine, .exportPNG, .exportJPEG, .rotateAllLeft, .rotateAllRight, .quickLook, .removeAll,
-        ])
+        #expect(
+            enabled() == [
+                .addFiles, .split, .combine, .exportPNG, .exportJPEG, .rotateAllLeft, .rotateAllRight, .quickLook,
+                .removeAll,
+            ])
 
         reactor.action(.select(reactor.state.items[0].id, .none))
-        #expect(enabled() == [
-            .addFiles, .split, .exportPNG, .exportJPEG, .rotateLeft, .rotateRight, .rotateAllLeft, .rotateAllRight,
-            .showPages, .quickLook, .remove, .removeAll,
-        ])
+        #expect(
+            enabled() == [
+                .addFiles, .split, .exportPNG, .exportJPEG, .rotateLeft, .rotateRight, .rotateAllLeft, .rotateAllRight,
+                .showPages, .quickLook, .remove, .removeAll,
+            ])
     }
 
     @Test func menuRotateCommandsTargetTheRightFiles() async {

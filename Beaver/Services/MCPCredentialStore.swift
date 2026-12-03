@@ -14,14 +14,18 @@ struct MCPCredentialStore: Sendable {
             case .keychain(let status):
                 return SecCopyErrorMessageString(status, nil) as String? ?? "Keychain error (\(status))"
             case .invalidCredential:
-                return String(localized: "mcp.credential.unavailable", defaultValue: "The MCP credential is unavailable. Disable and enable MCP to create a new credential.")
+                return String(
+                    localized: "mcp.credential.unavailable",
+                    defaultValue:
+                        "The MCP credential is unavailable. Disable and enable MCP to create a new credential.")
             }
         }
     }
 
     static func shared() throws -> MCPCredentialStore {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "MCPKeychainAccessGroup") as? String,
-              !group.isEmpty, !group.contains("$(") else { throw CredentialError.invalidCredential }
+            !group.isEmpty, !group.contains("$(")
+        else { throw CredentialError.invalidCredential }
         return MCPCredentialStore(accessGroup: group)
     }
 
@@ -35,11 +39,13 @@ struct MCPCredentialStore: Sendable {
     }
 
     private var query: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccount as String: account,
-         kSecAttrAccessGroup as String: accessGroup,
-         kSecUseDataProtectionKeychain as String: true]
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: account,
+            kSecAttrAccessGroup as String: accessGroup,
+            kSecUseDataProtectionKeychain as String: true,
+        ]
     }
 
     func read() throws -> String? {
@@ -51,8 +57,9 @@ struct MCPCredentialStore: Sendable {
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else { throw CredentialError.keychain(status) }
         guard let data = result as? Data, let value = String(data: data, encoding: .utf8),
-              value.utf8.count == 64,
-              value.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else {
+            value.utf8.count == 64,
+            value.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
+        else {
             throw CredentialError.invalidCredential
         }
         return value

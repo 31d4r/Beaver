@@ -4,12 +4,14 @@ import Foundation
 import ImageIO
 import Testing
 import UniformTypeIdentifiers
+
 @testable import Beaver
 
 /// Reviewing a scan: pages in order, filters, corners, and saving one PDF.
 @MainActor
 struct ScanReactorTests {
-    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ScanReactorTests-\(UUID().uuidString)")
+    private let directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+        "ScanReactorTests-\(UUID().uuidString)")
     private let saveLocation = MockSaveLocationProvider()
 
     private func makeReactor(date: Date = Date(timeIntervalSince1970: 0)) -> ScanReactor {
@@ -160,7 +162,8 @@ struct ScanReactorTests {
         try FileManager.default.createDirectory(at: photos, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let photo = photos.appendingPathComponent("photo.png")
-        let destination = try #require(CGImageDestinationCreateWithURL(photo as CFURL, UTType.png.identifier as CFString, 1, nil))
+        let destination = try #require(
+            CGImageDestinationCreateWithURL(photo as CFURL, UTType.png.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(destination, page(0.5), nil)
         #expect(CGImageDestinationFinalize(destination))
         let missing = photos.appendingPathComponent("missing.jpg")

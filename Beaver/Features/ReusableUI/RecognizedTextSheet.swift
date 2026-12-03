@@ -1,4 +1,5 @@
 import SwiftUI
+
 #if os(iOS)
 import UIKit
 #else
@@ -49,9 +50,9 @@ struct RecognizedTextSheet: View {
                 }
             }
             .navigationTitle(DesignSystem.Scan.recognizedText)
-#if os(iOS)
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-#endif
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(DesignSystem.Scan.done) { content = nil }
@@ -70,17 +71,17 @@ struct RecognizedTextSheet: View {
                 }
             }
         }
-#if os(iOS)
+        #if os(iOS)
         .presentationDetents([.medium, .large])
-#endif
+        #endif
     }
 
     private func copy(_ text: String) {
-#if os(iOS)
+        #if os(iOS)
         UIPasteboard.general.string = text
-#else
+        #else
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-#endif
+        #endif
     }
 }

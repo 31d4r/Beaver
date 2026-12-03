@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// The card's rotation badge and the page sheet's rotate buttons, so a turned file is never silent.
@@ -51,7 +52,9 @@ struct RotationBadgeTests {
             "card.rotated", "card.pagesRotated", "card.rotatedWithPages", "card.rotatedLabel",
             "pages.rotateLeft", "pages.rotateRight", "pages.rotateSelection.disabled",
         ] {
-            #expect(Bundle.main.localizedString(forKey: key, value: "\u{1}missing", table: "Localizable") != "\u{1}missing", "\(key)")
+            #expect(
+                Bundle.main.localizedString(forKey: key, value: "\u{1}missing", table: "Localizable") != "\u{1}missing",
+                "\(key)")
         }
     }
 }

@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 @Suite("Unreadable files and write errors")
@@ -38,7 +39,8 @@ struct SkippedFilesTests {
 
     @Test("Atomic write replaces the whole file")
     func atomicWrite() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("beaver-atomic-\(UUID().uuidString).bin")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "beaver-atomic-\(UUID().uuidString).bin")
         defer { try? FileManager.default.removeItem(at: url) }
         let io = FileIOService()
         try io.write(data: Data(repeating: 1, count: 64), to: url)

@@ -50,7 +50,7 @@ public enum DocumentDetector {
         guard
             let observation = observations.first,
             let quad = DocumentQuad(unordered: [
-                observation.topLeft, observation.topRight, observation.bottomRight, observation.bottomLeft
+                observation.topLeft, observation.topRight, observation.bottomRight, observation.bottomLeft,
             ]),
             quad.isConvex,
             quad.area >= Constants.minimumArea

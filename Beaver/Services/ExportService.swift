@@ -23,7 +23,8 @@ protocol ExportServiceProtocol: Sendable {
     /// Saves the chosen pages as one file: a new PDF, or the first chosen page as an image.
     func exportPages(_ source: PageExportSource, as format: PageExportFormat, to destination: URL) async -> ExportAlert
     /// Saves each chosen page of each PDF as its own image in `directory`.
-    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async -> ExportAlert
+    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async
+        -> ExportAlert
 }
 
 struct ExportService: ExportServiceProtocol {
@@ -227,7 +228,8 @@ struct ExportService: ExportServiceProtocol {
     // MARK: - Pages
 
     @concurrent
-    func exportPages(_ source: PageExportSource, as format: PageExportFormat, to destination: URL) async -> ExportAlert {
+    func exportPages(_ source: PageExportSource, as format: PageExportFormat, to destination: URL) async -> ExportAlert
+    {
         do {
             switch format {
             case .pdf:
@@ -260,7 +262,9 @@ struct ExportService: ExportServiceProtocol {
     }
 
     @concurrent
-    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async -> ExportAlert {
+    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async
+        -> ExportAlert
+    {
         let names = PDFFileWriterService(fileIOService: fileIOService)
         var saved: [URL] = []
         var failureCount = 0
@@ -287,7 +291,8 @@ struct ExportService: ExportServiceProtocol {
                         failureCount += 1
                         return
                     }
-                    let fileName = PDFPageExporter.imageFileName(sourceURL: source.url, pageIndex: index, format: format)
+                    let fileName = PDFPageExporter.imageFileName(
+                        sourceURL: source.url, pageIndex: index, format: format)
                     let url = names.uniqueURL(for: fileName, in: directory, excluding: usedNames)
                     usedNames.insert(url.lastPathComponent)
                     do {
@@ -307,14 +312,16 @@ struct ExportService: ExportServiceProtocol {
         }
 
         guard !saved.isEmpty else {
-            let message = failureCount == 0
+            let message =
+                failureCount == 0
                 ? firstError.map(DesignSystem.Alerts.pageExportFailed) ?? DesignSystem.Alerts.failedToSaveAnyImages
                 : DesignSystem.Alerts.failedToSaveAnyImages
             let skippedNote = sources.count > 1 ? skippedURLs : []
             return ExportAlert(message: DesignSystem.Alerts.message(message, skipped: skippedNote), isSuccess: false)
         }
 
-        let summary = failureCount == 0
+        let summary =
+            failureCount == 0
             ? DesignSystem.Alerts.imagesSaved(saved.count)
             : DesignSystem.Alerts.partialSaveSuccess(successCount: saved.count, failureCount: failureCount)
         return ExportAlert(

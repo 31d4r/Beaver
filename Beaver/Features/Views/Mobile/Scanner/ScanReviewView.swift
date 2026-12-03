@@ -203,9 +203,10 @@ struct ScanReviewView: View {
     }
 
     private func recognizeText(on page: ScanPage) {
-        recognizedText = .loading(pageTitle: DesignSystem.Scan.pageTitle(
-            (state.pages.firstIndex { $0.id == page.id } ?? 0) + 1
-        ))
+        recognizedText = .loading(
+            pageTitle: DesignSystem.Scan.pageTitle(
+                (state.pages.firstIndex { $0.id == page.id } ?? 0) + 1
+            ))
         Task {
             let image = await Task.detached {
                 ScanDocumentBuilder().preview(page, maxPixelSize: DesignSystem.Scan.pagePreviewPixels)

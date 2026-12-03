@@ -28,7 +28,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         try audit(app)
     }
 
-#if os(iOS)
+    #if os(iOS)
     func testScanReviewAccessibility() throws {
         let app = launch(fixture: "scan-review")
         let review = app.descendants(matching: .any)[UITestID.scanReview]
@@ -52,7 +52,7 @@ final class AccessibilityAuditUITests: XCTestCase {
             fixture: "empty",
             extraArguments: [
                 "-AppleTextDirection", "YES",
-                "-NSForceRightToLeftWritingDirection", "YES"
+                "-NSForceRightToLeftWritingDirection", "YES",
             ]
         )
         assertExists(app.descendants(matching: .any)[UITestID.emptyState])
@@ -64,13 +64,13 @@ final class AccessibilityAuditUITests: XCTestCase {
             fixture: "empty",
             extraArguments: [
                 "-UIAccessibilityIsReduceMotionEnabled", "YES",
-                "-UIAccessibilityDarkerSystemColorsEnabled", "YES"
+                "-UIAccessibilityDarkerSystemColorsEnabled", "YES",
             ]
         )
         assertExists(app.descendants(matching: .any)[UITestID.emptyState])
         try audit(app)
     }
-#else
+    #else
     func testEmptyStateReduceMotion() throws {
         let app = launch(
             fixture: "empty",
@@ -79,7 +79,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         assertExists(app.descendants(matching: .any)[UITestID.emptyState])
         try audit(app)
     }
-#endif
+    #endif
 
     // MARK: - Helpers
 
@@ -119,9 +119,10 @@ final class AccessibilityAuditUITests: XCTestCase {
                     element?.identifier,
                     element?.title,
                     element.map { String(describing: $0.elementType) },
-                    element?.debugDescription
+                    element?.debugDescription,
                 ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " | ")
-                let detail = "[\(issue.auditType)] \(issue.compactDescription) - \(elementDesc.isEmpty ? "(no element)" : elementDesc)"
+                let detail =
+                    "[\(issue.auditType)] \(issue.compactDescription) - \(elementDesc.isEmpty ? "(no element)" : elementDesc)"
                 issues.append(detail)
                 NSLog("A11Y_ISSUE %@", detail)
                 return true
@@ -156,15 +157,17 @@ final class AccessibilityAuditUITests: XCTestCase {
         // styled with `.font(.body)` too - system chrome limitation on iOS 26.
         if description.contains("Dynamic Type") {
             if systemChrome.contains(label) || label == "Actions" || label == "Select"
-                || label.hasPrefix("Scan ") {
+                || label.hasPrefix("Scan ")
+            {
                 return true
             }
         }
 
         // File names with a dot are intentional labels for cards / sheet titles.
         if description.contains("not human-readable"),
-           label.contains("."),
-           (label.hasSuffix(".pdf") || label.hasSuffix(".png") || label.hasSuffix(".jpg")) {
+            label.contains("."),
+            label.hasSuffix(".pdf") || label.hasSuffix(".png") || label.hasSuffix(".jpg")
+        {
             return true
         }
 
@@ -185,7 +188,8 @@ final class AccessibilityAuditUITests: XCTestCase {
             if description.contains("no description")
                 || description.hasPrefix("Contrast")
                 || description.contains("Action is missing")
-                || description.contains("Parent/Child") {
+                || description.contains("Parent/Child")
+            {
                 return true
             }
         }

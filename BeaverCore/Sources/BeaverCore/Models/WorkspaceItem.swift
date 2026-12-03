@@ -75,17 +75,17 @@ public enum WorkspaceItem: Identifiable, Equatable, Sendable {
     }
 }
 
-public extension Array where Element == WorkspaceItem {
-    var pdfs: [PDFItem] { compactMap(\.pdf) }
-    var images: [ImageItem] { compactMap(\.image) }
+extension Array where Element == WorkspaceItem {
+    public var pdfs: [PDFItem] { compactMap(\.pdf) }
+    public var images: [ImageItem] { compactMap(\.image) }
 
     /// What an action works on: the selected items in list order, or every item when nothing is selected.
-    func targets(selection: Set<UUID>) -> [WorkspaceItem] {
+    public func targets(selection: Set<UUID>) -> [WorkspaceItem] {
         let selected = filter { selection.contains($0.id) }
         return selected.isEmpty ? self : selected
     }
 
-    func contains(id: UUID) -> Bool {
+    public func contains(id: UUID) -> Bool {
         contains { $0.id == id }
     }
 }

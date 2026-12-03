@@ -23,9 +23,10 @@ struct RemoveAllConfirmationModifier: ViewModifier {
                     reactor.action(.didCancelRemoveAll)
                 }
             } message: {
-                Text(DesignSystem.Confirmations.removeAllMessage(
-                    includesRotations: reactor.state.hasDiscardableRotations
-                ))
+                Text(
+                    DesignSystem.Confirmations.removeAllMessage(
+                        includesRotations: reactor.state.hasDiscardableRotations
+                    ))
             }
     }
 }

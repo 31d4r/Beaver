@@ -56,15 +56,16 @@ enum UITestLaunch {
             break
         case .workspace, .pages:
             guard let urls = materializeFixtures() else { return }
-            reactor.action(.setPDFs([
-                PDFItem(url: urls.pdf),
-                PDFItem(url: urls.pdf2)
-            ]))
+            reactor.action(
+                .setPDFs([
+                    PDFItem(url: urls.pdf),
+                    PDFItem(url: urls.pdf2),
+                ]))
             if fixture == .pages, let id = reactor.state.pdfs.first?.id {
                 reactor.action(.showPages(id: id))
             }
         case .scanReview:
-            break // handled by MobileMainView on iOS
+            break  // handled by MobileMainView on iOS
         }
     }
 

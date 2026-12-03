@@ -32,9 +32,11 @@ public struct ScanDocumentBuilder: Sendable {
         guard
             let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
         else { throw Error.cannotSaveImage }
-        CGImageDestinationAddImage(destination, scaled, [
-            kCGImageDestinationLossyCompressionQuality: Constants.storedQuality
-        ] as CFDictionary)
+        CGImageDestinationAddImage(
+            destination, scaled,
+            [
+                kCGImageDestinationLossyCompressionQuality: Constants.storedQuality
+            ] as CFDictionary)
         guard CGImageDestinationFinalize(destination) else { throw Error.cannotSaveImage }
         return url
     }
@@ -90,7 +92,8 @@ public struct ScanDocumentBuilder: Sendable {
 
     /// Deletes stored photos once the scan is saved or discarded.
     public func discard(_ pages: [ScanPage]) {
-        for page in pages where page.imageURL.deletingLastPathComponent().standardizedFileURL == directory.standardizedFileURL {
+        for page in pages
+        where page.imageURL.deletingLastPathComponent().standardizedFileURL == directory.standardizedFileURL {
             try? FileManager.default.removeItem(at: page.imageURL)
         }
     }
@@ -101,15 +104,17 @@ public struct ScanDocumentBuilder: Sendable {
         let scale = Double(maxPixelSize) / Double(longest)
         let width = Int((Double(image.width) * scale).rounded())
         let height = Int((Double(image.height) * scale).rounded())
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-        ) else { return image }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            )
+        else { return image }
         context.interpolationQuality = .high
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         return context.makeImage() ?? image

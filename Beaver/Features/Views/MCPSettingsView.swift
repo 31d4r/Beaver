@@ -18,10 +18,16 @@ struct MCPSettingsView: View {
                     .foregroundStyle(DesignSystem.Colors.supporting)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Toggle("Enable MCP", isOn: Binding(
-                        get: { status == .enabled || status == .requiresApproval },
-                        set: { enabled in copied = false; if enabled { enable() } else { disable() } }
-                    ))
+                    Toggle(
+                        "Enable MCP",
+                        isOn: Binding(
+                            get: { status == .enabled || status == .requiresApproval },
+                            set: { enabled in
+                                copied = false
+                                if enabled { enable() } else { disable() }
+                            }
+                        )
+                    )
                     .toggleStyle(.switch)
                     .disabled(status == .notFound)
                     Spacer()
@@ -40,9 +46,11 @@ struct MCPSettingsView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(status != .enabled)
                 if copied { Text("Configuration copied.").foregroundStyle(DesignSystem.Colors.supporting) }
-                Text("Copy the configuration and paste it into your MCP client's settings. Keep the configuration private.")
-                    .foregroundStyle(DesignSystem.Colors.supporting)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Copy the configuration and paste it into your MCP client's settings. Keep the configuration private."
+                )
+                .foregroundStyle(DesignSystem.Colors.supporting)
+                .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 Text("Allowed folders").font(.headline)
                 Text("AI assistants can only access folders you select.")
@@ -51,12 +59,18 @@ struct MCPSettingsView: View {
                 ForEach(directories) { directory in
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: DesignSystem.Spacing.small) {
-                            Text(directory.path).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            Text(directory.path).textSelection(.enabled).fixedSize(
+                                horizontal: false, vertical: true)
                             Text(directoryStatus(directory.state)).foregroundStyle(DesignSystem.Colors.supporting)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: DesignSystem.Spacing.small)
-                        Button("Remove") { perform { try MCPAuthorizedDirectoryStore.shared().remove(directory.id); refreshDirectories() } }
+                        Button("Remove") {
+                            perform {
+                                try MCPAuthorizedDirectoryStore.shared().remove(directory.id)
+                                refreshDirectories()
+                            }
+                        }
                     }
                 }
                 Button("Add folder") { addDirectory() }.disabled(status != .enabled)
@@ -65,14 +79,19 @@ struct MCPSettingsView: View {
                     VStack(alignment: .leading, spacing: DesignSystem.Spacing.small) {
                         LabeledContent("Server URL", value: serverURL).textSelection(.enabled)
                         Button("Reset connection credentials") {
-                            perform { _ = try MCPCredentialStore.shared().rotate(); copied = false }
+                            perform {
+                                _ = try MCPCredentialStore.shared().rotate()
+                                copied = false
+                            }
                         }.disabled(status != .enabled)
                         Text("Existing client configurations will stop working after a reset.")
                             .foregroundStyle(DesignSystem.Colors.supporting)
                             .fixedSize(horizontal: false, vertical: true)
                         DisclosureGroup("Available MCP tools") {
-                            Text("beaver_status, list_authorized_directories, list_files, get_pdf_info, merge_pdfs, split_pdf, extract_pages, rotate_pages, reorder_pages, images_to_pdf, pdf_to_images")
-                                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                            Text(
+                                "beaver_status, list_authorized_directories, list_files, get_pdf_info, merge_pdfs, split_pdf, extract_pages, rotate_pages, reorder_pages, images_to_pdf, pdf_to_images"
+                            )
+                            .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                         }
                     }.padding(.top, DesignSystem.Spacing.small)
                 }
@@ -87,7 +106,10 @@ struct MCPSettingsView: View {
                 try? await Task.sleep(for: .seconds(2))
             }
         }
-        .onAppear { status = service.status; refreshDirectories() }
+        .onAppear {
+            status = service.status
+            refreshDirectories()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             status = service.status
         }
@@ -107,13 +129,17 @@ struct MCPSettingsView: View {
         switch state {
         case .pending: String(localized: "mcp.directory.pending", defaultValue: "Waiting for agent verification")
         case .ready: String(localized: "mcp.directory.ready", defaultValue: "Authorized")
-        case .needsAuthorization: String(localized: "mcp.directory.denied", defaultValue: "Access unavailable. Remove and add this directory again.")
+        case .needsAuthorization:
+            String(
+                localized: "mcp.directory.denied",
+                defaultValue: "Access unavailable. Remove and add this directory again.")
         }
     }
 
     private func refreshDirectories() {
-        do { directories = try MCPAuthorizedDirectoryStore.shared().list() }
-        catch { errorMessage = error.localizedDescription }
+        do { directories = try MCPAuthorizedDirectoryStore.shared().list() } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func addDirectory() {
@@ -122,7 +148,10 @@ struct MCPSettingsView: View {
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        perform { try MCPAuthorizedDirectoryStore.shared().addSelectedDirectory(url); refreshDirectories() }
+        perform {
+            try MCPAuthorizedDirectoryStore.shared().addSelectedDirectory(url)
+            refreshDirectories()
+        }
     }
 
     private func enable() {
@@ -146,22 +175,30 @@ struct MCPSettingsView: View {
             guard let token = try MCPCredentialStore.shared().read() else {
                 throw MCPCredentialStore.CredentialError.invalidCredential
             }
-            let config: [String: Any] = ["mcpServers": ["beaver": [
-                "url": serverURL, "headers": ["Authorization": "Bearer \(token)"]
-            ]]]
+            let config: [String: Any] = [
+                "mcpServers": [
+                    "beaver": [
+                        "url": serverURL, "headers": ["Authorization": "Bearer \(token)"],
+                    ]
+                ]
+            ]
             let data = try JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys])
             guard let text = String(data: data, encoding: .utf8) else {
                 throw MCPCredentialStore.CredentialError.invalidCredential
             }
             NSPasteboard.general.clearContents()
-            guard NSPasteboard.general.setString(text, forType: .string) else { throw MCPCredentialStore.CredentialError.invalidCredential }
+            guard NSPasteboard.general.setString(text, forType: .string) else {
+                throw MCPCredentialStore.CredentialError.invalidCredential
+            }
             copied = true
         }
     }
 
     private func perform(_ action: () throws -> Void) {
-        do { try action(); errorMessage = nil }
-        catch { errorMessage = error.localizedDescription }
+        do {
+            try action()
+            errorMessage = nil
+        } catch { errorMessage = error.localizedDescription }
         status = service.status
     }
 }

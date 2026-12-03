@@ -42,6 +42,8 @@ Please report bugs using the [GitHub Issues](https://github.com/31d4r/PDFHub/iss
 
 ## Code Style
 
+- Format tracked Swift files with `make format`.
+  The `swift-format` command is included with recent Swift toolchains.
 - Swift 6 language mode; use async/await rather than Dispatch or Combine.
 - Put user-facing text in `DesignSystem` using `String(localized:)` and add it to
   `Localizable.xcstrings`.

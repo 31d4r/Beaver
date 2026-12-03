@@ -40,8 +40,8 @@ public struct ItemSelection<ID: Hashable & Sendable>: Equatable, Sendable {
     /// `order` is the list as shown, used to find the range between the anchor and `id`.
     public mutating func shiftClick(_ id: ID, in order: [ID]) {
         guard let anchor,
-              let start = order.firstIndex(of: anchor),
-              let end = order.firstIndex(of: id)
+            let start = order.firstIndex(of: anchor),
+            let end = order.firstIndex(of: id)
         else {
             click(id)
             return

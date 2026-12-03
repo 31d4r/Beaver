@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// Adding files shows the importing activity, and Cancel adds nothing, says nothing and

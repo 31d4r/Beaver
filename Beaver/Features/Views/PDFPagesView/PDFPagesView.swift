@@ -1,5 +1,6 @@
 import BeaverCore
 import SwiftUI
+
 #if os(macOS)
 import AppKit
 #endif
@@ -246,9 +247,9 @@ struct PDFPagesView: View {
         } label: {
             Label(DesignSystem.Pages.export, systemImage: DesignSystem.Icons.exportPages)
                 #if os(iOS)
-                // The icon alone is small; keep a full touch target when the titles don't fit.
-                .frame(minWidth: DesignSystem.Layout.minTouchTarget, minHeight: DesignSystem.Layout.minTouchTarget)
-                .contentShape(Rectangle())
+            // The icon alone is small; keep a full touch target when the titles don't fit.
+            .frame(minWidth: DesignSystem.Layout.minTouchTarget, minHeight: DesignSystem.Layout.minTouchTarget)
+            .contentShape(Rectangle())
                 #endif
         }
         .fixedSize()
@@ -269,10 +270,13 @@ struct PDFPagesView: View {
     /// Wide enough for up to four pages in a row and tall enough for two rows, within the screen.
     private var idealSize: CGSize {
         let columns = CGFloat(min(max(count, 1), Constants.idealColumns))
-        let rows = CGFloat(min(max((count + Constants.idealColumns - 1) / Constants.idealColumns, 1), Constants.idealRows))
-        let width = columns * Constants.cellMinimum + (columns - 1) * Constants.gridSpacing
+        let rows = CGFloat(
+            min(max((count + Constants.idealColumns - 1) / Constants.idealColumns, 1), Constants.idealRows))
+        let width =
+            columns * Constants.cellMinimum + (columns - 1) * Constants.gridSpacing
             + 2 * DesignSystem.Spacing.contentPadding
-        let height = rows * Constants.cellHeight + (rows - 1) * Constants.gridSpacing
+        let height =
+            rows * Constants.cellHeight + (rows - 1) * Constants.gridSpacing
             + 2 * DesignSystem.Spacing.contentPadding + Constants.chromeHeight
         return CGSize(width: max(width, Constants.minWidth), height: max(height, Constants.minHeight))
     }
@@ -380,7 +384,10 @@ private struct PageThumbnailCell: View {
         .padding(Constants.cellPadding)
         .background(
             RoundedRectangle(cornerRadius: DesignSystem.Layout.selectionRadius, style: .continuous)
-                .fill(isSelected ? AnyShapeStyle(Color.accentColor.opacity(Constants.selectedTintOpacity)) : AnyShapeStyle(.quinary))
+                .fill(
+                    isSelected
+                        ? AnyShapeStyle(Color.accentColor.opacity(Constants.selectedTintOpacity))
+                        : AnyShapeStyle(.quinary))
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignSystem.Layout.selectionRadius, style: .continuous)
@@ -459,11 +466,11 @@ private enum Constants {
     static let pageShadowRadius: CGFloat = 3
 }
 
-private extension View {
+extension View {
     /// The Mac sheet starts at a size that fits its pages and can be resized; iOS sheets
     /// take the size the system gives them.
     @ViewBuilder
-    func sheetFrame(minimum: CGSize, ideal: CGSize) -> some View {
+    fileprivate func sheetFrame(minimum: CGSize, ideal: CGSize) -> some View {
         #if os(macOS)
         frame(
             minWidth: minimum.width,
@@ -480,7 +487,7 @@ private extension View {
 
     /// Escape closes the sheet on the Mac; iOS sheets close with Done or a swipe.
     @ViewBuilder
-    func exitCommand(perform action: @escaping () -> Void) -> some View {
+    fileprivate func exitCommand(perform action: @escaping () -> Void) -> some View {
         #if os(macOS)
         onExitCommand(perform: action)
         #else
