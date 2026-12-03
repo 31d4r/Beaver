@@ -27,54 +27,59 @@ struct WorkspaceCardActions {
     var leading: [CardAction] {
         var actions: [CardAction] = []
         if item.kind == .pdf {
-            actions.append(CardAction(
-                title: DesignSystem.Pages.showPages,
-                systemImage: DesignSystem.Icons.pages,
-                isEnabled: isEnabled,
-                help: DesignSystem.Help.showPages
-            ) { reactor.action(.showPages(id: item.id)) })
+            actions.append(
+                CardAction(
+                    title: DesignSystem.Pages.showPages,
+                    systemImage: DesignSystem.Icons.pages,
+                    isEnabled: isEnabled,
+                    help: DesignSystem.Help.showPages
+                ) { reactor.action(.showPages(id: item.id)) })
         }
-        actions.append(CardAction(
-            title: DesignSystem.Workspace.quickLook,
-            systemImage: DesignSystem.Icons.quickLook,
-            help: DesignSystem.Help.quickLook
-        ) {
-            reactor.action(.didChangeQuickLook(item.url))
-        })
-        actions.append(CardAction(
-            title: DesignSystem.Scan.recognizedText,
-            systemImage: "text.viewfinder",
-            help: DesignSystem.Scan.recognizedTextHelp
-        ) {
-            Task { await reactor.action(.recognizeText(id: item.id)) }
-        })
-        for direction in [RotationDirection.left, .right] {
-            actions.append(CardAction(
-                title: direction == .left ? DesignSystem.Workspace.rotateLeft : DesignSystem.Workspace.rotateRight,
-                systemImage: direction == .left ? DesignSystem.Icons.rotateLeft : DesignSystem.Icons.rotateRight,
-                isEnabled: isEnabled,
-                help: DesignSystem.Help.rotate(direction)
+        actions.append(
+            CardAction(
+                title: DesignSystem.Workspace.quickLook,
+                systemImage: DesignSystem.Icons.quickLook,
+                help: DesignSystem.Help.quickLook
             ) {
-                if isSelected && reactor.state.selection.count > 1 {
-                    reactor.action(.rotateSelection(direction))
-                } else {
-                    reactor.action(.rotate(id: item.id, direction: direction))
-                }
+                reactor.action(.didChangeQuickLook(item.url))
             })
+        actions.append(
+            CardAction(
+                title: DesignSystem.Scan.recognizedText,
+                systemImage: "text.viewfinder",
+                help: DesignSystem.Scan.recognizedTextHelp
+            ) {
+                Task { await reactor.action(.recognizeText(id: item.id)) }
+            })
+        for direction in [RotationDirection.left, .right] {
+            actions.append(
+                CardAction(
+                    title: direction == .left ? DesignSystem.Workspace.rotateLeft : DesignSystem.Workspace.rotateRight,
+                    systemImage: direction == .left ? DesignSystem.Icons.rotateLeft : DesignSystem.Icons.rotateRight,
+                    isEnabled: isEnabled,
+                    help: DesignSystem.Help.rotate(direction)
+                ) {
+                    if isSelected && reactor.state.selection.count > 1 {
+                        reactor.action(.rotateSelection(direction))
+                    } else {
+                        reactor.action(.rotate(id: item.id, direction: direction))
+                    }
+                })
         }
         let targets = targets
         let available = DocumentAction.allCases.filter {
             state.availability(of: $0, ids: targets).isAvailable
         }
         for (index, action) in available.enumerated() {
-            actions.append(CardAction(
-                title: DesignSystem.Actions.menuTitle(action),
-                systemImage: DesignSystem.Actions.icon(action),
-                help: DesignSystem.Help.action(action, state.availability(of: action, ids: targets)),
-                startsGroup: index == 0
-            ) {
-                reactor.send(.perform(action, ids: targets))
-            })
+            actions.append(
+                CardAction(
+                    title: DesignSystem.Actions.menuTitle(action),
+                    systemImage: DesignSystem.Actions.icon(action),
+                    help: DesignSystem.Help.action(action, state.availability(of: action, ids: targets)),
+                    startsGroup: index == 0
+                ) {
+                    reactor.send(.perform(action, ids: targets))
+                })
         }
         return actions
     }

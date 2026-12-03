@@ -23,7 +23,7 @@ struct MCPHTTPRequestTests {
             "POST /mcp HTTP/1.1\r\nHost: a\r\nContent-Length: 1\r\n\r\n{}",
             "POST /other HTTP/1.1\r\nHost: a\r\n\r\n",
             "POST /mcp HTTP/1.1\r\nHost : a\r\n\r\n",
-            "POST /mcp HTTP/1.1\r\nHost: a\r\n folded: b\r\n\r\n"
+            "POST /mcp HTTP/1.1\r\nHost: a\r\n folded: b\r\n\r\n",
         ]
         for input in invalid {
             #expect(throws: MCPHTTPRequest.ParseError.malformed) { try MCPHTTPRequest.parse(bytes(input)) }

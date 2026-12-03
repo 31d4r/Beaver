@@ -72,8 +72,12 @@ enum DesignSystem {
 
     /// The window and its toolbar.
     enum Workspace {
-        static var title: String { String(localized: "window.title", defaultValue: "Beaver", comment: "Window title: the app's name") }
-        static var emptySubtitle: String { String(localized: "No files", comment: "Window subtitle when the list is empty") }
+        static var title: String {
+            String(localized: "window.title", defaultValue: "Beaver", comment: "Window title: the app's name")
+        }
+        static var emptySubtitle: String {
+            String(localized: "No files", comment: "Window subtitle when the list is empty")
+        }
 
         /// "3 PDFs and 2 images · 2 selected", or just the counts when nothing is selected.
         static func subtitle(pdfs: Int, images: Int, selected: Int) -> String {
@@ -104,23 +108,36 @@ enum DesignSystem {
         static var remove: String { String(localized: "Remove") }
         static var removeAll: String { String(localized: "Remove All…") }
         static var more: String { String(localized: "More") }
-        static var rotateSelectedLeft: String { String(localized: "workspace.rotateSelectedLeft", defaultValue: "Rotate Selected Left") }
-        static var rotateSelectedRight: String { String(localized: "workspace.rotateSelectedRight", defaultValue: "Rotate Selected Right") }
-        static var rotateAllLeft: String { String(localized: "workspace.rotateAllLeft", defaultValue: "Rotate All Left") }
-        static var rotateAllRight: String { String(localized: "workspace.rotateAllRight", defaultValue: "Rotate All Right") }
+        static var rotateSelectedLeft: String {
+            String(localized: "workspace.rotateSelectedLeft", defaultValue: "Rotate Selected Left")
+        }
+        static var rotateSelectedRight: String {
+            String(localized: "workspace.rotateSelectedRight", defaultValue: "Rotate Selected Right")
+        }
+        static var rotateAllLeft: String {
+            String(localized: "workspace.rotateAllLeft", defaultValue: "Rotate All Left")
+        }
+        static var rotateAllRight: String {
+            String(localized: "workspace.rotateAllRight", defaultValue: "Rotate All Right")
+        }
         static var quickLook: String { String(localized: "Quick Look") }
 
         /// "Rotate selected left" or "Rotate all left": the Rotate menu's tooltip details.
         static func rotateHelp(_ direction: RotationDirection, selection: Bool) -> String {
             switch (direction, selection) {
-            case (.left, true): return String(localized: "rotate.help.selectedLeft", defaultValue: "Rotate the selected files left")
+            case (.left, true):
+                return String(localized: "rotate.help.selectedLeft", defaultValue: "Rotate the selected files left")
             case (.left, false): return String(localized: "rotate.help.allLeft", defaultValue: "Rotate every file left")
-            case (.right, true): return String(localized: "rotate.help.selectedRight", defaultValue: "Rotate the selected files right")
-            case (.right, false): return String(localized: "rotate.help.allRight", defaultValue: "Rotate every file right")
+            case (.right, true):
+                return String(localized: "rotate.help.selectedRight", defaultValue: "Rotate the selected files right")
+            case (.right, false):
+                return String(localized: "rotate.help.allRight", defaultValue: "Rotate every file right")
             }
         }
 
-        static var selectedSection: String { String(localized: "rotate.section.selected", defaultValue: "Selected Files") }
+        static var selectedSection: String {
+            String(localized: "rotate.section.selected", defaultValue: "Selected Files")
+        }
         static var allSection: String { String(localized: "rotate.section.all", defaultValue: "All Files") }
 
         static var rotateMenuHelp: String {
@@ -169,29 +186,51 @@ enum DesignSystem {
         static func detail(_ action: DocumentAction, count: Int, selection: Bool) -> String {
             switch (action, selection) {
             case (.merge, true):
-                return String(localized: "action.merge.detail.selected", defaultValue: "Merge \(count) selected PDFs into one PDF")
+                return String(
+                    localized: "action.merge.detail.selected", defaultValue: "Merge \(count) selected PDFs into one PDF"
+                )
             case (.merge, false):
-                return String(localized: "action.merge.detail.all", defaultValue: "Merge all \(count) PDFs into one PDF")
+                return String(
+                    localized: "action.merge.detail.all", defaultValue: "Merge all \(count) PDFs into one PDF")
             case (.split, true):
-                return String(localized: "action.split.detail.selected", defaultValue: "Save each page of \(count) selected PDFs as its own PDF")
+                return String(
+                    localized: "action.split.detail.selected",
+                    defaultValue: "Save each page of \(count) selected PDFs as its own PDF")
             case (.split, false):
-                return String(localized: "action.split.detail.all", defaultValue: "Save each page of all \(count) PDFs as its own PDF")
+                return String(
+                    localized: "action.split.detail.all",
+                    defaultValue: "Save each page of all \(count) PDFs as its own PDF")
             case (.convert, true):
-                return String(localized: "action.convert.detail.selected", defaultValue: "Turn \(count) selected images into one PDF")
+                return String(
+                    localized: "action.convert.detail.selected",
+                    defaultValue: "Turn \(count) selected images into one PDF")
             case (.convert, false):
-                return String(localized: "action.convert.detail.all", defaultValue: "Turn all \(count) images into one PDF")
+                return String(
+                    localized: "action.convert.detail.all", defaultValue: "Turn all \(count) images into one PDF")
             case (.combine, true):
-                return String(localized: "action.combine.detail.selected", defaultValue: "Combine \(count) selected files into one PDF, in order")
+                return String(
+                    localized: "action.combine.detail.selected",
+                    defaultValue: "Combine \(count) selected files into one PDF, in order")
             case (.combine, false):
-                return String(localized: "action.combine.detail.all", defaultValue: "Combine all \(count) files into one PDF, in order")
+                return String(
+                    localized: "action.combine.detail.all",
+                    defaultValue: "Combine all \(count) files into one PDF, in order")
             case (.exportPNG, true):
-                return String(localized: "action.exportPNG.detail.selected", defaultValue: "Save each page of \(count) selected PDFs as a sharp PNG image")
+                return String(
+                    localized: "action.exportPNG.detail.selected",
+                    defaultValue: "Save each page of \(count) selected PDFs as a sharp PNG image")
             case (.exportPNG, false):
-                return String(localized: "action.exportPNG.detail.all", defaultValue: "Save each page of all \(count) PDFs as a sharp PNG image")
+                return String(
+                    localized: "action.exportPNG.detail.all",
+                    defaultValue: "Save each page of all \(count) PDFs as a sharp PNG image")
             case (.exportJPEG, true):
-                return String(localized: "action.exportJPEG.detail.selected", defaultValue: "Save each page of \(count) selected PDFs as a smaller JPEG image")
+                return String(
+                    localized: "action.exportJPEG.detail.selected",
+                    defaultValue: "Save each page of \(count) selected PDFs as a smaller JPEG image")
             case (.exportJPEG, false):
-                return String(localized: "action.exportJPEG.detail.all", defaultValue: "Save each page of all \(count) PDFs as a smaller JPEG image")
+                return String(
+                    localized: "action.exportJPEG.detail.all",
+                    defaultValue: "Save each page of all \(count) PDFs as a smaller JPEG image")
             }
         }
 
@@ -199,7 +238,8 @@ enum DesignSystem {
         static func reason(_ reason: DocumentAction.Unavailable) -> String {
             switch reason {
             case .busy:
-                return String(localized: "action.reason.busy", defaultValue: "Available when Beaver finishes the current task")
+                return String(
+                    localized: "action.reason.busy", defaultValue: "Available when Beaver finishes the current task")
             case .needsTwoPDFs(let selection):
                 return selection
                     ? String(localized: "action.reason.merge.select", defaultValue: "Select at least two PDFs to merge")
@@ -224,12 +264,18 @@ enum DesignSystem {
                 )
             case .needsBothKinds(let selection):
                 return selection
-                    ? String(localized: "action.reason.combine.select", defaultValue: "Select both PDFs and images to combine")
+                    ? String(
+                        localized: "action.reason.combine.select",
+                        defaultValue: "Select both PDFs and images to combine")
                     : String(localized: "action.reason.combine.add", defaultValue: "Combine needs both PDFs and images")
             case .needsPDFForImages(let selection):
                 return selection
-                    ? String(localized: "action.reason.exportImages.select", defaultValue: "Select a PDF to save its pages as images")
-                    : String(localized: "action.reason.exportImages.add", defaultValue: "Add a PDF to save its pages as images")
+                    ? String(
+                        localized: "action.reason.exportImages.select",
+                        defaultValue: "Select a PDF to save its pages as images")
+                    : String(
+                        localized: "action.reason.exportImages.add",
+                        defaultValue: "Add a PDF to save its pages as images")
             }
         }
     }
@@ -238,14 +284,21 @@ enum DesignSystem {
     enum EmptyState {
         static var title: String { String(localized: "Drop PDFs and Images Here") }
         static var message: String {
-            String(localized: "Merge PDFs, split them into pages, or turn images into a PDF. Your originals are never changed.")
+            String(
+                localized:
+                    "Merge PDFs, split them into pages, or turn images into a PDF. Your originals are never changed.")
         }
         static var chooseFiles: String { String(localized: "Choose Files…") }
         static var dropToAdd: String { String(localized: "Release to Add") }
-        static var hintChoose: String { String(localized: "hint.choose", defaultValue: "Choose files", comment: "Empty state shortcut hint next to ⌘O") }
+        static var hintChoose: String {
+            String(
+                localized: "hint.choose", defaultValue: "Choose files", comment: "Empty state shortcut hint next to ⌘O")
+        }
         static var hintReorder: String { String(localized: "Drag to reorder") }
         static var hintQuickLook: String { String(localized: "Quick Look") }
-        static var hintDragKey: String { String(localized: "Drag", comment: "Shown like a key cap next to 'Drag to reorder'") }
+        static var hintDragKey: String {
+            String(localized: "Drag", comment: "Shown like a key cap next to 'Drag to reorder'")
+        }
         static var hintSpaceKey: String { String(localized: "Space", comment: "The space bar, shown like a key cap") }
     }
 
@@ -259,9 +312,13 @@ enum DesignSystem {
             case (true, 0):
                 return nil
             case (false, 0):
-                return String(localized: "card.rotated", defaultValue: "Rotated \(file.degrees)°", comment: "Badge tooltip on a turned file")
+                return String(
+                    localized: "card.rotated", defaultValue: "Rotated \(file.degrees)°",
+                    comment: "Badge tooltip on a turned file")
             case (true, _):
-                return String(localized: "card.pagesRotated", defaultValue: "\(rotatedPages) pages rotated", comment: "Badge tooltip on a PDF with turned pages")
+                return String(
+                    localized: "card.pagesRotated", defaultValue: "\(rotatedPages) pages rotated",
+                    comment: "Badge tooltip on a PDF with turned pages")
             case (false, _):
                 return String(
                     localized: "card.rotatedWithPages",
@@ -273,7 +330,9 @@ enum DesignSystem {
 
         /// "90°" on the badge itself.
         static func rotatedBadgeLabel(_ angle: RotationAngle) -> String {
-            String(localized: "card.rotatedLabel", defaultValue: "\(angle.degrees)°", comment: "Degrees on the rotation badge")
+            String(
+                localized: "card.rotatedLabel", defaultValue: "\(angle.degrees)°",
+                comment: "Degrees on the rotation badge")
         }
 
         /// "PDF · 12 pages"
@@ -334,7 +393,11 @@ enum DesignSystem {
         }
 
         /// The Export menu, which saves the selected pages, or every page, as a PDF or images.
-        static var export: String { String(localized: "pages.export", defaultValue: "Export", comment: "Page view: menu that saves pages as a PDF or images") }
+        static var export: String {
+            String(
+                localized: "pages.export", defaultValue: "Export",
+                comment: "Page view: menu that saves pages as a PDF or images")
+        }
         static func exportTitle(_ format: PageExportFormat) -> String {
             switch format {
             case .pdf: return String(localized: "pages.export.pdf", defaultValue: "Export as PDF…")
@@ -358,7 +421,8 @@ enum DesignSystem {
             case .png:
                 return String(localized: "pages.export.png.detail", defaultValue: "\(count) PNG images, sharp text")
             case .jpeg:
-                return String(localized: "pages.export.jpeg.detail", defaultValue: "\(count) JPEG images, smaller files")
+                return String(
+                    localized: "pages.export.jpeg.detail", defaultValue: "\(count) JPEG images, smaller files")
             }
         }
 
@@ -404,7 +468,11 @@ enum DesignSystem {
     }
 
     enum Commands {
-        static var menuTitle: String { String(localized: "menu.actions.title", defaultValue: "Actions", comment: "Menu bar menu with Beaver's actions") }
+        static var menuTitle: String {
+            String(
+                localized: "menu.actions.title", defaultValue: "Actions", comment: "Menu bar menu with Beaver's actions"
+            )
+        }
         static var addFiles: String { String(localized: "menu.addFiles", defaultValue: "Add Files…") }
         static var showPages: String { String(localized: "menu.showPages", defaultValue: "Show Pages…") }
         static var quickLook: String { String(localized: "menu.quickLook", defaultValue: "Quick Look") }
@@ -415,8 +483,12 @@ enum DesignSystem {
         static var remove: String { String(localized: "menu.remove", defaultValue: "Remove") }
         static var removeAll: String { String(localized: "menu.removeAll", defaultValue: "Remove All…") }
         static var deselectAll: String { String(localized: "menu.deselectAll", defaultValue: "Deselect All") }
-        static var largerThumbnails: String { String(localized: "menu.largerThumbnails", defaultValue: "Make Thumbnails Larger") }
-        static var smallerThumbnails: String { String(localized: "menu.smallerThumbnails", defaultValue: "Make Thumbnails Smaller") }
+        static var largerThumbnails: String {
+            String(localized: "menu.largerThumbnails", defaultValue: "Make Thumbnails Larger")
+        }
+        static var smallerThumbnails: String {
+            String(localized: "menu.smallerThumbnails", defaultValue: "Make Thumbnails Smaller")
+        }
         static var undo: String { String(localized: "menu.undo", defaultValue: "Undo") }
         static var redo: String { String(localized: "menu.redo", defaultValue: "Redo") }
         /// The name of an undoable change, shown after "Undo" or "Redo".
@@ -426,15 +498,23 @@ enum DesignSystem {
         static var moveEditName: String { String(localized: "menu.edit.move", defaultValue: "Move") }
         static var rotateEditName: String { String(localized: "menu.edit.rotate", defaultValue: "Rotate") }
         static var rotateAllEditName: String { String(localized: "menu.edit.rotateAll", defaultValue: "Rotate All") }
-        static var rotatePagesEditName: String { String(localized: "menu.edit.rotatePages", defaultValue: "Rotate Pages") }
-        static var rotateAllPagesEditName: String { String(localized: "menu.edit.rotateAllPages", defaultValue: "Rotate All Pages") }
+        static var rotatePagesEditName: String {
+            String(localized: "menu.edit.rotatePages", defaultValue: "Rotate Pages")
+        }
+        static var rotateAllPagesEditName: String {
+            String(localized: "menu.edit.rotateAllPages", defaultValue: "Rotate All Pages")
+        }
 
         static func undo(_ editName: String) -> String {
-            String(localized: "menu.undoNamed", defaultValue: "Undo \(editName)", comment: "Edit menu, e.g. Undo Rotate All")
+            String(
+                localized: "menu.undoNamed", defaultValue: "Undo \(editName)",
+                comment: "Edit menu, e.g. Undo Rotate All")
         }
 
         static func redo(_ editName: String) -> String {
-            String(localized: "menu.redoNamed", defaultValue: "Redo \(editName)", comment: "Edit menu, e.g. Redo Rotate All")
+            String(
+                localized: "menu.redoNamed", defaultValue: "Redo \(editName)",
+                comment: "Edit menu, e.g. Redo Rotate All")
         }
     }
 
@@ -528,7 +608,9 @@ enum DesignSystem {
                 return withDetail(title, Actions.reason(reason))
             }
         }
-        static var more: String { String(localized: "help.more", defaultValue: "More: select, deselect and remove files") }
+        static var more: String {
+            String(localized: "help.more", defaultValue: "More: select, deselect and remove files")
+        }
         static var selectAll: String { withShortcut(Pages.selectAll, Shortcut.selectAll) }
         static var deselectAll: String { withShortcut(Commands.deselectAll, Shortcut.deselectAll) }
         static var remove: String { withShortcut(Workspace.remove, Shortcut.remove) }
@@ -587,46 +669,56 @@ enum DesignSystem {
         static var sections: [Section] {
             typealias Key = Help.Shortcut
             return [
-                Section(title: String(localized: "shortcuts.section.files", defaultValue: "Files"), entries: [
-                    Entry(title: Workspace.addFiles, keys: Key.addFiles),
-                    Entry(title: Workspace.remove, keys: Key.remove),
-                    Entry(title: Workspace.removeAll, keys: Key.removeAll),
-                ]),
+                Section(
+                    title: String(localized: "shortcuts.section.files", defaultValue: "Files"),
+                    entries: [
+                        Entry(title: Workspace.addFiles, keys: Key.addFiles),
+                        Entry(title: Workspace.remove, keys: Key.remove),
+                        Entry(title: Workspace.removeAll, keys: Key.removeAll),
+                    ]),
                 Section(
                     title: String(localized: "shortcuts.section.actions", defaultValue: "Actions"),
                     entries: DocumentAction.allCases.map { Entry(title: Actions.title($0), keys: Key.action($0)) }
                 ),
-                Section(title: String(localized: "shortcuts.section.arrange", defaultValue: "Arrange"), entries: [
-                    Entry(title: Workspace.rotateSelectedLeft, keys: Key.rotateLeft),
-                    Entry(title: Workspace.rotateSelectedRight, keys: Key.rotateRight),
-                    Entry(title: Workspace.rotateAllLeft, keys: Key.rotateAllLeft),
-                    Entry(title: Workspace.rotateAllRight, keys: Key.rotateAllRight),
-                    Entry(title: Commands.undo, keys: "⌘Z"),
-                    Entry(title: Commands.redo, keys: "⇧⌘Z"),
-                    Entry(
-                        title: String(localized: "shortcuts.reorder", defaultValue: "Change the order"),
-                        keys: EmptyState.hintDragKey
-                    ),
-                ]),
-                Section(title: String(localized: "shortcuts.section.select", defaultValue: "Select"), entries: [
-                    Entry(title: Pages.selectAll, keys: Key.selectAll),
-                    Entry(title: Commands.deselectAll, keys: "\(Key.deselectAll)  ⎋"),
-                    Entry(
-                        title: String(localized: "shortcuts.moveSelection", defaultValue: "Select the next file"),
-                        keys: "← → ↑ ↓"
-                    ),
-                    Entry(
-                        title: String(localized: "shortcuts.extendSelection", defaultValue: "Add the next file to the selection"),
-                        keys: "⇧ ← → ↑ ↓"
-                    ),
-                ]),
-                Section(title: String(localized: "shortcuts.section.view", defaultValue: "View"), entries: [
-                    Entry(title: Workspace.quickLook, keys: "\(EmptyState.hintSpaceKey)  \(Key.quickLook)"),
-                    Entry(title: Pages.showPages, keys: "\(Key.showPages)  ↩"),
-                    Entry(title: Commands.largerThumbnails, keys: Key.larger),
-                    Entry(title: Commands.smallerThumbnails, keys: Key.smaller),
-                    Entry(title: Export.cancel, keys: Key.cancel),
-                ]),
+                Section(
+                    title: String(localized: "shortcuts.section.arrange", defaultValue: "Arrange"),
+                    entries: [
+                        Entry(title: Workspace.rotateSelectedLeft, keys: Key.rotateLeft),
+                        Entry(title: Workspace.rotateSelectedRight, keys: Key.rotateRight),
+                        Entry(title: Workspace.rotateAllLeft, keys: Key.rotateAllLeft),
+                        Entry(title: Workspace.rotateAllRight, keys: Key.rotateAllRight),
+                        Entry(title: Commands.undo, keys: "⌘Z"),
+                        Entry(title: Commands.redo, keys: "⇧⌘Z"),
+                        Entry(
+                            title: String(localized: "shortcuts.reorder", defaultValue: "Change the order"),
+                            keys: EmptyState.hintDragKey
+                        ),
+                    ]),
+                Section(
+                    title: String(localized: "shortcuts.section.select", defaultValue: "Select"),
+                    entries: [
+                        Entry(title: Pages.selectAll, keys: Key.selectAll),
+                        Entry(title: Commands.deselectAll, keys: "\(Key.deselectAll)  ⎋"),
+                        Entry(
+                            title: String(localized: "shortcuts.moveSelection", defaultValue: "Select the next file"),
+                            keys: "← → ↑ ↓"
+                        ),
+                        Entry(
+                            title: String(
+                                localized: "shortcuts.extendSelection",
+                                defaultValue: "Add the next file to the selection"),
+                            keys: "⇧ ← → ↑ ↓"
+                        ),
+                    ]),
+                Section(
+                    title: String(localized: "shortcuts.section.view", defaultValue: "View"),
+                    entries: [
+                        Entry(title: Workspace.quickLook, keys: "\(EmptyState.hintSpaceKey)  \(Key.quickLook)"),
+                        Entry(title: Pages.showPages, keys: "\(Key.showPages)  ↩"),
+                        Entry(title: Commands.largerThumbnails, keys: Key.larger),
+                        Entry(title: Commands.smallerThumbnails, keys: Key.smaller),
+                        Entry(title: Export.cancel, keys: Key.cancel),
+                    ]),
             ]
         }
     }
@@ -638,13 +730,23 @@ enum DesignSystem {
         static var openFolder: String { String(localized: "export.openFolder", defaultValue: "Open Folder") }
         static var dismiss: String { String(localized: "export.dismiss", defaultValue: "Dismiss") }
         static var cancel: String { String(localized: "export.cancel", defaultValue: "Cancel") }
-        static var showInFinderHelp: String { String(localized: "export.showInFinder.help", defaultValue: "Show the saved file in Finder") }
-        static var openHelp: String { String(localized: "export.open.help", defaultValue: "Open the saved file in its default app") }
-        static var openFolderHelp: String { String(localized: "export.openFolder.help", defaultValue: "Open the folder with the saved pages") }
-        static var cancelHelp: String { Help.withShortcut(String(localized: "export.cancel.help", defaultValue: "Stop the export"), "⌘.") }
+        static var showInFinderHelp: String {
+            String(localized: "export.showInFinder.help", defaultValue: "Show the saved file in Finder")
+        }
+        static var openHelp: String {
+            String(localized: "export.open.help", defaultValue: "Open the saved file in its default app")
+        }
+        static var openFolderHelp: String {
+            String(localized: "export.openFolder.help", defaultValue: "Open the folder with the saved pages")
+        }
+        static var cancelHelp: String {
+            Help.withShortcut(String(localized: "export.cancel.help", defaultValue: "Stop the export"), "⌘.")
+        }
         static var addToWorkspace: String { String(localized: "export.addToWorkspace", defaultValue: "Add to Beaver") }
         static var addToWorkspaceHelp: String {
-            String(localized: "export.addToWorkspace.help", defaultValue: "Add the new PDF to the list to keep working with it")
+            String(
+                localized: "export.addToWorkspace.help",
+                defaultValue: "Add the new PDF to the list to keep working with it")
         }
         static var dismissHelp: String { String(localized: "export.dismiss.help", defaultValue: "Hide this message") }
     }
@@ -654,16 +756,26 @@ enum DesignSystem {
         static var splitting: String { String(localized: "Splitting into pages…") }
         static var converting: String { String(localized: "Converting images…") }
         static var combining: String { String(localized: "Creating PDF…") }
-        static var exportingImages: String { String(localized: "progress.exportingImages", defaultValue: "Saving pages as images…") }
-        static var exportingPages: String { String(localized: "progress.exportingPages", defaultValue: "Saving pages…") }
+        static var exportingImages: String {
+            String(localized: "progress.exportingImages", defaultValue: "Saving pages as images…")
+        }
+        static var exportingPages: String {
+            String(localized: "progress.exportingPages", defaultValue: "Saving pages…")
+        }
         static var addingFiles: String {
-            String(localized: "progress.addingFiles", defaultValue: "Adding Files…", comment: "Progress card while picked, dropped or scanned files are read")
+            String(
+                localized: "progress.addingFiles", defaultValue: "Adding Files…",
+                comment: "Progress card while picked, dropped or scanned files are read")
         }
         static var cancelHint: String {
-            String(localized: "progress.cancel.hint", defaultValue: "Stops the work in progress", comment: "Accessibility hint for Cancel on the progress card")
+            String(
+                localized: "progress.cancel.hint", defaultValue: "Stops the work in progress",
+                comment: "Accessibility hint for Cancel on the progress card")
         }
         static var cancelled: String {
-            String(localized: "progress.cancelled", defaultValue: "Cancelled", comment: "VoiceOver announcement after Cancel on the progress card")
+            String(
+                localized: "progress.cancelled", defaultValue: "Cancelled",
+                comment: "VoiceOver announcement after Cancel on the progress card")
         }
     }
 
@@ -673,10 +785,16 @@ enum DesignSystem {
         }
         static func removeAllMessage(includesRotations: Bool) -> String {
             includesRotations
-                ? String(localized: "Your original files aren’t changed. You can undo this, including the rotations you made.")
+                ? String(
+                    localized:
+                        "Your original files aren’t changed. You can undo this, including the rotations you made.")
                 : String(localized: "Your original files aren’t changed. You can undo this.")
         }
-        static var removeAll: String { String(localized: "confirm.removeAll", defaultValue: "Remove All", comment: "Destructive button in the Remove All confirmation") }
+        static var removeAll: String {
+            String(
+                localized: "confirm.removeAll", defaultValue: "Remove All",
+                comment: "Destructive button in the Remove All confirmation")
+        }
         static var cancel: String { String(localized: "Cancel") }
     }
 
@@ -753,14 +871,19 @@ enum DesignSystem {
         static func pageExportFailed(_ error: PageExportError) -> String {
             switch error {
             case .unreadable(let url):
-                return String(localized: "alert.pageExport.unreadable", defaultValue: "Beaver couldn’t read “\(url.lastPathComponent)” as a PDF.")
+                return String(
+                    localized: "alert.pageExport.unreadable",
+                    defaultValue: "Beaver couldn’t read “\(url.lastPathComponent)” as a PDF.")
             case .locked(let url):
                 return String(
                     localized: "alert.pageExport.locked",
-                    defaultValue: "“\(url.lastPathComponent)” is protected with a password. Remove the password in another app, then try again."
+                    defaultValue:
+                        "“\(url.lastPathComponent)” is protected with a password. Remove the password in another app, then try again."
                 )
             case .noPages(let url):
-                return String(localized: "alert.pageExport.noPages", defaultValue: "“\(url.lastPathComponent)” has no pages to export.")
+                return String(
+                    localized: "alert.pageExport.noPages",
+                    defaultValue: "“\(url.lastPathComponent)” has no pages to export.")
             case .renderFailed(let url, let page):
                 return String(
                     localized: "alert.pageExport.renderFailed",

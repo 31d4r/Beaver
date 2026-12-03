@@ -27,9 +27,10 @@ struct ImportedFile: Transferable {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         var destination = folder.appendingPathComponent(file.lastPathComponent)
         if UTType(filenameExtension: destination.pathExtension) == nil,
-           let source = CGImageSourceCreateWithURL(file as CFURL, nil),
-           let identifier = CGImageSourceGetType(source) as String?,
-           let fileExtension = UTType(identifier)?.preferredFilenameExtension {
+            let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+            let identifier = CGImageSourceGetType(source) as String?,
+            let fileExtension = UTType(identifier)?.preferredFilenameExtension
+        {
             destination.appendPathExtension(fileExtension)
         }
         try FileManager.default.copyItem(at: file, to: destination)

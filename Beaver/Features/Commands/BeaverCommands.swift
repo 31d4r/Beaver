@@ -1,5 +1,6 @@
 import BeaverCore
 import SwiftUI
+
 #if os(macOS)
 import AppKit
 #endif
@@ -11,7 +12,8 @@ struct BeaverCommands: Commands {
     @FocusedObject private var reactor: BeaverReactor?
     @AppStorage(TextSearchablePreference.key) private var makeTextSearchable = true
     #if os(macOS)
-    @AppStorage(DesignSystem.Layout.thumbnailSizeKey) private var thumbnailSize = DesignSystem.Layout.defaultThumbnailSize
+    @AppStorage(DesignSystem.Layout.thumbnailSizeKey) private var thumbnailSize = DesignSystem.Layout
+        .defaultThumbnailSize
     @Environment(\.openWindow) private var openWindow
     #endif
 

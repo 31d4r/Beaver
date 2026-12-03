@@ -8,15 +8,17 @@ public enum ImageRotator {
         guard angle != .zero else { return image }
         let size = CGSize(width: image.width, height: image.height)
         let rotated = angle.rotatedSize(size)
-        guard let context = CGContext(
-            data: nil,
-            width: Int(rotated.width),
-            height: Int(rotated.height),
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else {
+        guard
+            let context = CGContext(
+                data: nil,
+                width: Int(rotated.width),
+                height: Int(rotated.height),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else {
             return nil
         }
         context.interpolationQuality = .high

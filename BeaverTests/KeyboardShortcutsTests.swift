@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// The Help ▸ Keyboard Shortcuts reference must stay in step with the real shortcuts.

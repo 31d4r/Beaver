@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// What the card context menu's Share item sends: PDFs only, the whole selection when the
@@ -19,7 +20,8 @@ struct WorkspaceCardActionsTests {
             imageService: images,
             exportService: MockExportService()
         )
-        await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
+        await reactor.action(
+            .addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
         return reactor
     }
 

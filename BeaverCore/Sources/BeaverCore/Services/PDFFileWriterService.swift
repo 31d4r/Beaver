@@ -76,8 +76,10 @@ public struct PDFFileWriterService: PDFFileWriterServiceProtocol {
         var counter = 2
 
         while usedNames.contains(candidate)
-            || fileIOService.fileExists(at: directory.appendingPathComponent(candidate)) {
-            candidate = pathExtension.isEmpty
+            || fileIOService.fileExists(at: directory.appendingPathComponent(candidate))
+        {
+            candidate =
+                pathExtension.isEmpty
                 ? "\(base) (\(counter))"
                 : "\(base) (\(counter)).\(pathExtension)"
             counter += 1

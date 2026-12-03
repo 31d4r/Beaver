@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// Cancel in the progress bar, and the saved location the success banner reveals.
@@ -18,7 +19,8 @@ struct ExportCancellationTests {
         panels.saveURL = URL(fileURLWithPath: "/tmp/beaver-tests/merged.pdf")
         // The service honours Cancel before writing, as the real one does.
         let export = MockExportService(result: .cancelled, isGated: true)
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
 
         let running = Task { await reactor.exportOneFile() }
@@ -42,7 +44,8 @@ struct ExportCancellationTests {
         // Cancel lands while the service is already writing, so it still reports the saved file.
         let saved = ExportAlert(message: "merged", isSuccess: true, output: destination)
         let export = MockExportService(result: saved, isGated: true)
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
 
         let running = Task { await reactor.exportOneFile() }
@@ -64,7 +67,8 @@ struct ExportCancellationTests {
         let panels = MockSaveLocationProvider()
         panels.saveURL = URL(fileURLWithPath: "/tmp/beaver-tests/merged.pdf")
         let export = MockExportService(result: ExportAlert(message: "failed", isSuccess: false), isGated: true)
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
 
         let running = Task { await reactor.exportOneFile() }
@@ -130,7 +134,8 @@ struct ExportCancellationTests {
         let service = ExportService(writer: PDFFileWriterService(fileIOService: fileIO))
 
         let alert = await Task {
-            await service.splitPDFs(urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF], rotations: [], into: directory)
+            await service.splitPDFs(
+                urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF], rotations: [], into: directory)
         }.value
 
         #expect(alert == .cancelled)
@@ -161,7 +166,8 @@ struct ExportCancellationTests {
         try #require(pages.count > 1)
 
         let (successCount, savedURLs) = await Task {
-            let result = PDFFileWriterService(fileIOService: CancellingFileIOService()).savePDFDocuments(pages, to: directory)
+            let result = PDFFileWriterService(fileIOService: CancellingFileIOService()).savePDFDocuments(
+                pages, to: directory)
             return (result.successCount, result.savedURLs)
         }.value
 
@@ -186,7 +192,8 @@ struct ExportCancellationTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let destination = directory.appendingPathComponent("images.pdf")
 
-        let alert = await ExportService().convertImages(urls: [TestFixtures.samplePNG], rotations: [], to: destination, recognizeText: false)
+        let alert = await ExportService().convertImages(
+            urls: [TestFixtures.samplePNG], rotations: [], to: destination, recognizeText: false)
 
         #expect(alert.isSuccess)
         #expect(alert.output == destination)

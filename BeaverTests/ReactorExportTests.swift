@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 @MainActor
@@ -35,11 +36,14 @@ struct ReactorExportTests {
 
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.merge(
-            urls: urls,
-            rotations: [.none, .none],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .merge(
+                    urls: urls,
+                    rotations: [.none, .none],
+                    destination: destination
+                )
+            ])
         #expect(reactor.state.exportAlert == ExportAlert(message: "merged", isSuccess: true))
         #expect(reactor.state.activity == nil)
     }
@@ -87,11 +91,14 @@ struct ReactorExportTests {
         await reactor.action(.perform(.split))
         await reactor.action(.didImportFiles([directory]))
 
-        #expect(export.calls == [.split(
-            urls: [TestFixtures.samplePDF],
-            rotations: [.none],
-            directory: directory
-        )])
+        #expect(
+            export.calls == [
+                .split(
+                    urls: [TestFixtures.samplePDF],
+                    rotations: [.none],
+                    directory: directory
+                )
+            ])
         #expect(reactor.state.exportAlert == failure)
     }
 
@@ -116,7 +123,11 @@ struct ReactorExportTests {
 
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.convert(urls: [TestFixtures.samplePNG, secondPNG], rotations: [.zero, .zero], destination: destination)])
+        #expect(
+            export.calls == [
+                .convert(
+                    urls: [TestFixtures.samplePNG, secondPNG], rotations: [.zero, .zero], destination: destination)
+            ])
         #expect(panels.requestedNames == [DesignSystem.FileNames.convertedImagesPDF])
     }
 
@@ -129,10 +140,13 @@ struct ReactorExportTests {
 
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.combine(
-            sources: [.image(TestFixtures.samplePNG, .zero), .pdf(TestFixtures.samplePDF, .none)],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .combine(
+                    sources: [.image(TestFixtures.samplePNG, .zero), .pdf(TestFixtures.samplePDF, .none)],
+                    destination: destination
+                )
+            ])
         #expect(panels.requestedNames == [DesignSystem.FileNames.combinedPDF])
     }
 

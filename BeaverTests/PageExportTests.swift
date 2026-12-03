@@ -4,6 +4,7 @@ import Foundation
 import ImageIO
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 /// PDFs made for these tests: page `i` is `200 + 10 i` points wide and 100 tall, with a red
@@ -38,10 +39,12 @@ enum PageExportFixtures {
         let source = makePDF(pages: 2, named: "open.pdf", in: folder)
         let url = folder.appendingPathComponent("locked.pdf")
         let document = try #require(PDFDocument(url: source))
-        let written = document.write(to: url, withOptions: [
-            .userPasswordOption: "secret",
-            .ownerPasswordOption: "owner",
-        ])
+        let written = document.write(
+            to: url,
+            withOptions: [
+                .userPasswordOption: "secret",
+                .ownerPasswordOption: "owner",
+            ])
         #expect(written)
         return url
     }
@@ -62,10 +65,12 @@ enum PageExportFixtures {
             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
         )!
         // Shift the image so the wanted pixel lands on the 1 × 1 bitmap (y up).
-        context.draw(image, in: CGRect(
-            x: -CGFloat(x), y: -CGFloat(image.height - 1 - y),
-            width: CGFloat(image.width), height: CGFloat(image.height)
-        ))
+        context.draw(
+            image,
+            in: CGRect(
+                x: -CGFloat(x), y: -CGFloat(image.height - 1 - y),
+                width: CGFloat(image.width), height: CGFloat(image.height)
+            ))
         let pixel = context.data!.assumingMemoryBound(to: UInt8.self)
         return pixel[0] > 200 && pixel[1] < 60 && pixel[2] < 60
     }
@@ -218,10 +223,11 @@ struct PDFPageImageTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = PageExportFixtures.makePDF(pages: 1, in: folder)
 
-        let data = try #require(exporter.imageData(
-            for: try firstPage(of: url, rotation: PDFRotation(file: .ninety)),
-            format: .png
-        ))
+        let data = try #require(
+            exporter.imageData(
+                for: try firstPage(of: url, rotation: PDFRotation(file: .ninety)),
+                format: .png
+            ))
 
         let image = try PageExportFixtures.image(data)
         #expect(image.width == 278)
@@ -262,8 +268,12 @@ struct PageExportNamingTests {
     private let source = URL(fileURLWithPath: "/tmp/Quarterly Report.pdf")
 
     @Test func imageNamesFollowSplit() {
-        #expect(PDFPageExporter.imageFileName(sourceURL: source, pageIndex: 1, format: .png) == "Quarterly Report_page-2.png")
-        #expect(PDFPageExporter.imageFileName(sourceURL: source, pageIndex: 0, format: .jpeg) == "Quarterly Report_page-1.jpg")
+        #expect(
+            PDFPageExporter.imageFileName(sourceURL: source, pageIndex: 1, format: .png)
+                == "Quarterly Report_page-2.png")
+        #expect(
+            PDFPageExporter.imageFileName(sourceURL: source, pageIndex: 0, format: .jpeg)
+                == "Quarterly Report_page-1.jpg")
     }
 
     @Test func pdfNamesDescribeThePages() {
@@ -327,7 +337,10 @@ struct ExportServicePageTests {
         #expect(alert.message == DesignSystem.Alerts.imagesSaved(3))
         let names = try FileManager.default.contentsOfDirectory(atPath: output.path).sorted()
         #expect(names == ["report_page-1.jpg", "report_page-2.jpg", "report_page-3.jpg"])
-        #expect(alert.sharedFiles.map(\.lastPathComponent) == ["report_page-1.jpg", "report_page-2.jpg", "report_page-3.jpg"])
+        #expect(
+            alert.sharedFiles.map(\.lastPathComponent) == [
+                "report_page-1.jpg", "report_page-2.jpg", "report_page-3.jpg",
+            ])
     }
 
     @Test func keepsExistingFilesAndNumbersNewOnes() async throws {
@@ -350,7 +363,8 @@ struct ExportServicePageTests {
         let url = try PageExportFixtures.makeLockedPDF(in: folder)
 
         let images = await service.exportPageImages([PageExportSource(url: url)], as: .png, into: folder)
-        let pdf = await service.exportPages(PageExportSource(url: url), as: .pdf, to: folder.appendingPathComponent("out.pdf"))
+        let pdf = await service.exportPages(
+            PageExportSource(url: url), as: .pdf, to: folder.appendingPathComponent("out.pdf"))
 
         let message = DesignSystem.Alerts.pageExportFailed(.locked(url))
         #expect(images == ExportAlert(message: message, isSuccess: false))
@@ -390,21 +404,25 @@ struct PageExportStringsTests {
         #expect(DesignSystem.Pages.exportDetail(.pdf, count: 1) == "One new PDF with 1 page")
         #expect(DesignSystem.Pages.exportDetail(.png, count: 2) == "2 PNG images, sharp text")
         #expect(DesignSystem.Pages.exportDetail(.jpeg, count: 1) == "1 JPEG image, smaller files")
-        #expect(DesignSystem.Actions.detail(.exportPNG, count: 1, selection: true)
-            == "Save each page of 1 selected PDF as a sharp PNG image")
+        #expect(
+            DesignSystem.Actions.detail(.exportPNG, count: 1, selection: true)
+                == "Save each page of 1 selected PDF as a sharp PNG image")
     }
 
     @Test func errorsNameTheFile() {
         let url = URL(fileURLWithPath: "/tmp/Tax Return.pdf")
-        #expect(DesignSystem.Alerts.pageExportFailed(.locked(url))
-            == "“Tax Return.pdf” is protected with a password. Remove the password in another app, then try again.")
-        #expect(DesignSystem.Alerts.pageExportFailed(.renderFailed(url, page: 2))
-            == "Beaver couldn’t turn page 3 of “Tax Return.pdf” into an image.")
+        #expect(
+            DesignSystem.Alerts.pageExportFailed(.locked(url))
+                == "“Tax Return.pdf” is protected with a password. Remove the password in another app, then try again.")
+        #expect(
+            DesignSystem.Alerts.pageExportFailed(.renderFailed(url, page: 2))
+                == "Beaver couldn’t turn page 3 of “Tax Return.pdf” into an image.")
     }
 
     @Test func tooltipsNameTheExportAndItsShortcut() {
         #expect(DesignSystem.Help.exportPages(.pdf, count: 2) == "Export as PDF… (⌘E)\nOne new PDF with 2 pages")
-        #expect(DesignSystem.Help.action(.exportJPEG, .unavailable(.needsPDFForImages(selection: false)))
-            == "Export as JPEG (⌥⇧⌘E)\nAdd a PDF to save its pages as images")
+        #expect(
+            DesignSystem.Help.action(.exportJPEG, .unavailable(.needsPDFForImages(selection: false)))
+                == "Export as JPEG (⌥⇧⌘E)\nAdd a PDF to save its pages as images")
     }
 }

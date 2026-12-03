@@ -27,12 +27,14 @@ struct MCPHTTPRequest {
         guard boundary.lowerBound <= maximumHeaderBytes else { throw ParseError.tooLarge }
         let headerData = data.prefix(boundary.lowerBound)
         guard headerData.allSatisfy({ $0 == 9 || $0 == 10 || $0 == 13 || (32...126).contains($0) }),
-              let head = String(data: headerData, encoding: .ascii) else { throw ParseError.malformed }
+            let head = String(data: headerData, encoding: .ascii)
+        else { throw ParseError.malformed }
         let lines = head.components(separatedBy: "\r\n")
         guard let first = lines.first else { throw ParseError.malformed }
         let requestLine = first.split(separator: " ", omittingEmptySubsequences: false)
         guard requestLine.count == 3, requestLine[2] == "HTTP/1.1",
-              ["POST", "GET", "DELETE"].contains(String(requestLine[0])), requestLine[1] == "/mcp" else {
+            ["POST", "GET", "DELETE"].contains(String(requestLine[0])), requestLine[1] == "/mcp"
+        else {
             throw ParseError.malformed
         }
 
@@ -41,9 +43,12 @@ struct MCPHTTPRequest {
         for line in lines.dropFirst() {
             guard let colon = line.firstIndex(of: ":") else { throw ParseError.malformed }
             let name = String(line[..<colon])
-            guard !name.isEmpty, name.utf8.allSatisfy({ byte in
-                (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte) || "!#$%&'*+-.^_`|~".utf8.contains(byte)
-            }), names.insert(name.lowercased()).inserted else { throw ParseError.malformed }
+            guard !name.isEmpty,
+                name.utf8.allSatisfy({ byte in
+                    (48...57).contains(byte) || (65...90).contains(byte) || (97...122).contains(byte)
+                        || "!#$%&'*+-.^_`|~".utf8.contains(byte)
+                }), names.insert(name.lowercased()).inserted
+            else { throw ParseError.malformed }
             let value = String(line[line.index(after: colon)...]).trimmingCharacters(in: .whitespaces)
             guard !value.utf8.contains(where: { $0 < 32 && $0 != 9 }) else { throw ParseError.malformed }
             headers.append((name, value))
@@ -53,7 +58,8 @@ struct MCPHTTPRequest {
         let length: Int
         if let value = lengths.first {
             guard !value.isEmpty, value.utf8.allSatisfy({ (48...57).contains($0) }),
-                  let parsed = Int(value) else { throw ParseError.malformed }
+                let parsed = Int(value)
+            else { throw ParseError.malformed }
             length = parsed
         } else {
             length = 0
@@ -62,7 +68,9 @@ struct MCPHTTPRequest {
         let bodyStart = boundary.upperBound
         guard data.count >= bodyStart + length else { return nil }
         guard data.count == bodyStart + length else { throw ParseError.malformed }
-        return MCPHTTPRequest(method: String(requestLine[0]), path: String(requestLine[1]), headers: headers, body: data.subdata(in: bodyStart..<data.count))
+        return MCPHTTPRequest(
+            method: String(requestLine[0]), path: String(requestLine[1]), headers: headers,
+            body: data.subdata(in: bodyStart..<data.count))
     }
 }
 #endif

@@ -5,6 +5,7 @@ import ImageIO
 import PDFKit
 import Testing
 import UniformTypeIdentifiers
+
 @testable import Beaver
 
 /// Which half of a two-colour test image a sampled pixel came from.
@@ -38,15 +39,17 @@ enum RotationImages {
         let height = image.height
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
-            guard let context = CGContext(
-                data: buffer.baseAddress,
-                width: width,
-                height: height,
-                bitsPerComponent: 8,
-                bytesPerRow: width * 4,
-                space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-            ) else { return false }
+            guard
+                let context = CGContext(
+                    data: buffer.baseAddress,
+                    width: width,
+                    height: height,
+                    bitsPerComponent: 8,
+                    bytesPerRow: width * 4,
+                    space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+                )
+            else { return false }
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
@@ -67,15 +70,17 @@ enum RotationImages {
         let bounds = page.bounds(for: .mediaBox)
         let rotation = RotationAngle(normalizing: page.rotation)
         let size = rotation.rotatedSize(bounds.size)
-        guard let context = CGContext(
-            data: nil,
-            width: Int(size.width),
-            height: Int(size.height),
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: Int(size.width),
+                height: Int(size.height),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         page.draw(with: .mediaBox, to: context)
         return context.makeImage()
     }
@@ -84,7 +89,8 @@ enum RotationImages {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("BeaverRotation-\(UUID().uuidString)")
             .appendingPathExtension(for: type)
-        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
+        let destination = try #require(
+            CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(destination, image, properties as CFDictionary)
         #expect(CGImageDestinationFinalize(destination))
         return url
@@ -153,7 +159,8 @@ struct ImageRotatorTests {
 
 struct ImageItemRotationTests {
     @Test func rotatingRedrawsThePreview() {
-        var item = ImageItem(url: URL(fileURLWithPath: "/tmp/a.png"), thumbnail: TestImages.solid(width: 40, height: 20))
+        var item = ImageItem(
+            url: URL(fileURLWithPath: "/tmp/a.png"), thumbnail: TestImages.solid(width: 40, height: 20))
         #expect(item.preview.width == 40)
 
         item.rotate(.right)
@@ -286,7 +293,10 @@ struct ReactorImageRotationTests {
         reactor.action(.move(id: second.id, to: 0))
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.convert(urls: [urls[1], urls[0]], rotations: [.twoSeventy, .zero], destination: destination)])
+        #expect(
+            export.calls == [
+                .convert(urls: [urls[1], urls[0]], rotations: [.twoSeventy, .zero], destination: destination)
+            ])
     }
 
     @Test func rotationIsIgnoredWhileConverting() async {

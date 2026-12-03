@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 @Suite("Page rotation on export")
@@ -11,7 +12,7 @@ struct PageRotationTests {
     /// Writes a copy of the 2-page sample whose pages already carry a 90° rotation.
     private func makePreRotatedPDF() throws -> URL {
         let document = try #require(PDFDocument(url: TestFixtures.samplePDF))
-        for index in 0 ..< document.pageCount {
+        for index in 0..<document.pageCount {
             document.page(at: index)?.rotation = 90
         }
         let url = FileManager.default.temporaryDirectory
@@ -50,12 +51,14 @@ struct PageRotationTests {
         #expect(merged.pageCount == 4)
     }
 
-    @Test("Applied rotation is normalised", arguments: [
-        (RotationAngle.zero, 0, 0),
-        (.ninety, 270, 0),
-        (.oneEighty, 270, 90),
-        (.twoSeventy, -90, 180),
-    ])
+    @Test(
+        "Applied rotation is normalised",
+        arguments: [
+            (RotationAngle.zero, 0, 0),
+            (.ninety, 270, 0),
+            (.oneEighty, 270, 90),
+            (.twoSeventy, -90, 180),
+        ])
     func appliedRotation(angle: RotationAngle, pageRotation: Int, expected: Int) {
         #expect(angle.applied(to: pageRotation) == expected)
     }

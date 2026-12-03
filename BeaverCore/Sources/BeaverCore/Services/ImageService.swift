@@ -22,14 +22,14 @@ public protocol ImageServiceProtocol: Sendable {
     func pixelSize(for url: URL) -> CGSize?
 }
 
-public extension ImageServiceProtocol {
-    func pixelSize(for url: URL) -> CGSize? { nil }
+extension ImageServiceProtocol {
+    public func pixelSize(for url: URL) -> CGSize? { nil }
 
-    func convertImagesToPDF(imageUrls: [URL]) -> ImageConversionResult {
+    public func convertImagesToPDF(imageUrls: [URL]) -> ImageConversionResult {
         convertImagesToPDF(imageUrls: imageUrls, rotations: [])
     }
 
-    func convertImagesToPDF(
+    public func convertImagesToPDF(
         imageUrls: [URL],
         rotations: [RotationAngle],
         recognizeText: Bool
@@ -57,9 +57,11 @@ public struct ImageConversionResult {
 public struct ImageService: ImageServiceProtocol {
     private let sourceProvider: @Sendable (URL) -> CGImageSource?
 
-    public init(sourceProvider: @escaping @Sendable (URL) -> CGImageSource? = { url in
-        CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
-    }) {
+    public init(
+        sourceProvider: @escaping @Sendable (URL) -> CGImageSource? = { url in
+            CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
+        }
+    ) {
         self.sourceProvider = sourceProvider
     }
 
@@ -134,10 +136,13 @@ public struct ImageService: ImageServiceProtocol {
 
             let rotation = rotations.indices.contains(index) ? rotations[index] : .zero
             var mediaBox = CGRect(origin: .zero, size: rotation.rotatedSize(page.size))
-            let pageInfo = [kCGPDFContextMediaBox as String: Data(
-                bytes: &mediaBox,
-                count: MemoryLayout<CGRect>.size
-            )] as CFDictionary
+            let pageInfo =
+                [
+                    kCGPDFContextMediaBox as String: Data(
+                        bytes: &mediaBox,
+                        count: MemoryLayout<CGRect>.size
+                    )
+                ] as CFDictionary
             context.beginPDFPage(pageInfo)
             context.saveGState()
             context.concatenate(rotation.drawingTransform(for: page.size))
@@ -163,15 +168,17 @@ public struct ImageService: ImageServiceProtocol {
         let rotated = rotation.rotatedSize(size)
         let width = Int(rotated.width.rounded())
         let height = Int(rotated.height.rounded())
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: image.colorSpace ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
         context.concatenate(rotation.drawingTransform(for: size))
         context.draw(image, in: CGRect(origin: .zero, size: size))
         return context.makeImage()
@@ -191,12 +198,13 @@ public struct ImageService: ImageServiceProtocol {
 
     /// The first frame, rotated by its EXIF orientation and at most `maxPixelSize` on its longest side.
     private func orientedImage(from source: CGImageSource, maxPixelSize: Int) -> CGImage? {
-        let options = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceShouldCacheImmediately: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
-        ] as CFDictionary
+        let options =
+            [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+            ] as CFDictionary
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options)
     }
 

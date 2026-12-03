@@ -61,7 +61,8 @@ struct ItemThumbnail: View {
         .task(id: item.url) {
             guard item.kind == .pdf else { return }
             isLoading = pdfPreview == nil
-            let preview = await Previews.cache.preview(for: item.url, maxPixelSize: DesignSystem.Layout.previewPixelSize)
+            let preview = await Previews.cache.preview(
+                for: item.url, maxPixelSize: DesignSystem.Layout.previewPixelSize)
             pdfPreview = preview.image
             isLoading = false
             onPageCount(preview.pageCount)

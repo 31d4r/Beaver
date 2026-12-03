@@ -22,14 +22,18 @@ final class MCPHTTPServer: @unchecked Sendable {
     private let listener: NWListener
     private let port: UInt16
     private let tokenProvider: @Sendable () throws -> String?
-    private var connections: [UUID: NWConnection] = [:] // Access only on queue.
-    private var gates: [UUID: MCPRequestGate] = [:] // Access only on queue.
-    private var processing: Set<UUID> = [] // Access only on queue.
-    private var finished = false // Access only on queue.
+    private var connections: [UUID: NWConnection] = [:]  // Access only on queue.
+    private var gates: [UUID: MCPRequestGate] = [:]  // Access only on queue.
+    private var processing: Set<UUID> = []  // Access only on queue.
+    private var finished = false  // Access only on queue.
 
     convenience init(port: UInt16, token: String) throws {
-        guard MCPHTTPAccess.validate(headers: [("Host", "127.0.0.1:\(port)"), ("Authorization", "Bearer \(token)")], port: port, token: token) == .allowed,
-              NWEndpoint.Port(rawValue: port) != nil, port != 0 else {
+        guard
+            MCPHTTPAccess.validate(
+                headers: [("Host", "127.0.0.1:\(port)"), ("Authorization", "Bearer \(token)")], port: port,
+                token: token) == .allowed,
+            NWEndpoint.Port(rawValue: port) != nil, port != 0
+        else {
             throw MCPError.invalidParams("A valid port and a 64-character hexadecimal token are required")
         }
         try self.init(port: port, tokenProvider: { token })
@@ -56,7 +60,10 @@ final class MCPHTTPServer: @unchecked Sendable {
         interrupt.setEventHandler { [listener] in listener.cancel() }
         terminate.resume()
         interrupt.resume()
-        defer { terminate.cancel(); interrupt.cancel() }
+        defer {
+            terminate.cancel()
+            interrupt.cancel()
+        }
 
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
@@ -64,7 +71,8 @@ final class MCPHTTPServer: @unchecked Sendable {
                 guard let self, !self.finished else { return }
                 switch state {
                 case .ready:
-                    Logger(subsystem: "com.eldartutnjic.PDFHub.mcp", category: "http").notice("MCP listener ready on loopback")
+                    Logger(subsystem: "com.eldartutnjic.PDFHub.mcp", category: "http").notice(
+                        "MCP listener ready on loopback")
                 case .failed(let error):
                     self.finished = true
                     self.closeConnections()
@@ -81,7 +89,10 @@ final class MCPHTTPServer: @unchecked Sendable {
     }
 
     private func accept(_ connection: NWConnection) {
-        guard connections.count < 32 else { connection.cancel(); return }
+        guard connections.count < 32 else {
+            connection.cancel()
+            return
+        }
         let id = UUID()
         connections[id] = connection
         gates[id] = MCPRequestGate()
@@ -111,7 +122,8 @@ final class MCPHTTPServer: @unchecked Sendable {
     }
 
     private func receive(_ connection: NWConnection, id: UUID, data: Data) {
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) { [weak self] bytes, _, complete, error in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 8192) {
+            [weak self] bytes, _, complete, error in
             guard let self, self.connections[id] != nil else { return }
             var accumulated = data
             if let bytes { accumulated.append(bytes) }
@@ -139,7 +151,9 @@ final class MCPHTTPServer: @unchecked Sendable {
         case .forbidden:
             return .error(statusCode: 403, .invalidRequest("Forbidden"))
         case .unauthorized:
-            return .error(statusCode: 401, .invalidRequest("Authentication required"), extraHeaders: ["WWW-Authenticate": "Bearer"])
+            return .error(
+                statusCode: 401, .invalidRequest("Authentication required"),
+                extraHeaders: ["WWW-Authenticate": "Bearer"])
         case .allowed: break
         }
         let server = await BeaverMCPAgent.makeServer(gate: gate)
@@ -151,10 +165,14 @@ final class MCPHTTPServer: @unchecked Sendable {
         }
         let timeout = Task {
             try? await Task.sleep(for: .seconds(110))
-            if !Task.isCancelled { gate.cancel(); await server.stop() }
+            if !Task.isCancelled {
+                gate.cancel()
+                await server.stop()
+            }
         }
         let headers = Dictionary(uniqueKeysWithValues: request.headers)
-        let response = await transport.handleRequest(HTTPRequest(method: request.method, headers: headers, body: request.body, path: request.path))
+        let response = await transport.handleRequest(
+            HTTPRequest(method: request.method, headers: headers, body: request.body, path: request.path))
         timeout.cancel()
         await server.stop()
         return response
@@ -163,29 +181,34 @@ final class MCPHTTPServer: @unchecked Sendable {
     private func send(_ response: HTTPResponse, to connection: NWConnection, id: UUID) {
         guard connections[id] != nil else { return }
         let body = response.bodyData ?? Data()
-        let reason: String = switch response.statusCode {
-        case 200: "OK"
-        case 202: "Accepted"
-        case 400: "Bad Request"
-        case 401: "Unauthorized"
-        case 403: "Forbidden"
-        case 404: "Not Found"
-        case 405: "Method Not Allowed"
-        case 406: "Not Acceptable"
-        case 415: "Unsupported Media Type"
-        default: "Internal Server Error"
-        }
-        var head = "HTTP/1.1 \(response.statusCode) \(reason)\r\nConnection: close\r\nContent-Length: \(body.count)\r\n"
-        for (name, value) in response.headers where name.lowercased() != "connection" && name.lowercased() != "content-length" {
+        let reason: String =
+            switch response.statusCode {
+            case 200: "OK"
+            case 202: "Accepted"
+            case 400: "Bad Request"
+            case 401: "Unauthorized"
+            case 403: "Forbidden"
+            case 404: "Not Found"
+            case 405: "Method Not Allowed"
+            case 406: "Not Acceptable"
+            case 415: "Unsupported Media Type"
+            default: "Internal Server Error"
+            }
+        var head =
+            "HTTP/1.1 \(response.statusCode) \(reason)\r\nConnection: close\r\nContent-Length: \(body.count)\r\n"
+        for (name, value) in response.headers
+        where name.lowercased() != "connection" && name.lowercased() != "content-length" {
             head += "\(name): \(value)\r\n"
         }
         head += "\r\n"
         var payload = Data(head.utf8)
         payload.append(body)
-        connection.send(content: payload, completion: .contentProcessed { [weak self] _ in
-            guard let self else { return }
-            self.queue.async { self.close(id) }
-        })
+        connection.send(
+            content: payload,
+            completion: .contentProcessed { [weak self] _ in
+                guard let self else { return }
+                self.queue.async { self.close(id) }
+            })
     }
 }
 #endif

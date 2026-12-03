@@ -106,7 +106,8 @@ struct WorkspaceToolbar: ToolbarContent {
         return Button {
             reactor.action(selection ? .rotateSelection(direction) : .rotateAll(direction))
         } label: {
-            Label(title, systemImage: direction == .left ? DesignSystem.Icons.rotateLeft : DesignSystem.Icons.rotateRight)
+            Label(
+                title, systemImage: direction == .left ? DesignSystem.Icons.rotateLeft : DesignSystem.Icons.rotateRight)
         }
         .help(DesignSystem.Help.rotateMenuItem(direction, selection: selection))
         .disabled(selection ? !state.canRotateSelection : !state.canRotateAll)

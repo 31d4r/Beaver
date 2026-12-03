@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// Exports never add their output to the list; the banner offers Add to Beaver for a new PDF.
@@ -12,7 +13,8 @@ struct AddExportTests {
         let panels = MockSaveLocationProvider()
         panels.saveURL = output
         let export = MockExportService(result: ExportAlert(message: "Saved", isSuccess: true, output: alertOutput))
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
         return reactor
     }
@@ -63,7 +65,9 @@ struct AddExportTests {
     @Test func addToBeaverIsLocalized() {
         #expect(DesignSystem.Export.addToWorkspace == "Add to Beaver")
         for key in ["export.addToWorkspace", "export.addToWorkspace.help"] {
-            #expect(Bundle.main.localizedString(forKey: key, value: "\u{1}missing", table: "Localizable") != "\u{1}missing", "\(key)")
+            #expect(
+                Bundle.main.localizedString(forKey: key, value: "\u{1}missing", table: "Localizable") != "\u{1}missing",
+                "\(key)")
         }
     }
 }

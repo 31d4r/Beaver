@@ -176,19 +176,20 @@ extension View {
         trailingActions: [CardAction] = [],
         onMove: @escaping (UUID, Int) -> Void
     ) -> some View {
-        modifier(ReorderableCardModifier(
-            id: id,
-            index: index,
-            count: count,
-            title: title,
-            systemImage: systemImage,
-            cornerRadius: cornerRadius,
-            isEnabled: isEnabled,
-            actions: actions,
-            shareURLs: shareURLs,
-            trailingActions: trailingActions,
-            onMove: onMove
-        ))
+        modifier(
+            ReorderableCardModifier(
+                id: id,
+                index: index,
+                count: count,
+                title: title,
+                systemImage: systemImage,
+                cornerRadius: cornerRadius,
+                isEnabled: isEnabled,
+                actions: actions,
+                shareURLs: shareURLs,
+                trailingActions: trailingActions,
+                onMove: onMove
+            ))
     }
 }
 

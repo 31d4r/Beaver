@@ -11,7 +11,8 @@ struct DocumentDetectorTests {
             bottomRight: CGPoint(x: 0.8, y: 0.12),
             bottomLeft: CGPoint(x: 0.2, y: 0.15)
         )
-        let width = 900, height = 1200
+        let width = 900
+        let height = 1200
         let image = ScanImages.make(width: width, height: height, background: ScanImages.grey(0.15)) { context in
             let points = truth.points(in: CGSize(width: width, height: height))
             context.setFillColor(ScanImages.grey(0.95))

@@ -55,7 +55,10 @@ struct CrumpledPageTests {
         let bytes = ScanImages.bytes(of: image)
         let scaleX = Double(width) / Double(image.width)
         let scaleY = Double(height) / Double(image.height)
-        var paperCount = 0, whiteCount = 0, textCount = 0, blackCount = 0
+        var paperCount = 0
+        var whiteCount = 0
+        var textCount = 0
+        var blackCount = 0
         for row in 0..<image.height {
             for column in 0..<image.width {
                 let pageColumn = Int((Double(column) + 0.5) * scaleX)
@@ -67,8 +70,9 @@ struct CrumpledPageTests {
                     paperCount += 1
                     if value == 255 { whiteCount += 1 }
                 } else if isText(column: pageColumn, row: pageRow),
-                          isText(column: pageColumn - 3, row: pageRow), isText(column: pageColumn + 3, row: pageRow),
-                          isText(column: pageColumn, row: pageRow - 2), isText(column: pageColumn, row: pageRow + 2) {
+                    isText(column: pageColumn - 3, row: pageRow), isText(column: pageColumn + 3, row: pageRow),
+                    isText(column: pageColumn, row: pageRow - 2), isText(column: pageColumn, row: pageRow + 2)
+                {
                     textCount += 1
                     if value == 0 { blackCount += 1 }
                 }

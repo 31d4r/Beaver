@@ -10,7 +10,7 @@ public enum MoveDirection: CaseIterable, Sendable {
     /// The index the item at `index` moves to, or `nil` when the move is out of
     /// range or would leave the item where it is.
     public func destination(from index: Int, count: Int) -> Int? {
-        let range = 0 ..< count
+        let range = 0..<count
         guard range.contains(index) else { return nil }
 
         let target: Int

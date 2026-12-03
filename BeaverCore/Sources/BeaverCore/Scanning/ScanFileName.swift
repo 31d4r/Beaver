@@ -16,7 +16,8 @@ public enum ScanFileName {
     /// A name someone typed, made safe for a file: no slashes or colons, no leading dot, no
     /// ".pdf" twice. `nil` when nothing is left.
     public static func sanitized(_ name: String) -> String? {
-        var cleaned = name
+        var cleaned =
+            name
             .replacingOccurrences(of: "/", with: "-")
             .replacingOccurrences(of: ":", with: ".")
             .trimmingCharacters(in: .whitespacesAndNewlines)

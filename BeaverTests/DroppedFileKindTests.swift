@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import Testing
 import UniformTypeIdentifiers
+
 @testable import Beaver
 
 struct DroppedFileKindTests {

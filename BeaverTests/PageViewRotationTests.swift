@@ -2,6 +2,7 @@ import BeaverCore
 import Foundation
 import PDFKit
 import Testing
+
 @testable import Beaver
 
 /// Writes a copy of `source` whose pages carry the given saved rotations (by page index).
@@ -22,14 +23,16 @@ private func pageCount(_ url: URL) throws -> Int {
 
 @Suite("PDF rotation model")
 struct PDFRotationModelTests {
-    @Test("Saved, file and page rotations add up, mod 360", arguments: [
-        (0, RotationAngle.zero, RotationAngle.zero, 0),
-        (90, .ninety, .zero, 180),
-        (90, .ninety, .oneEighty, 0),
-        (270, .oneEighty, .twoSeventy, 0),
-        (180, .zero, .ninety, 270),
-        (-90, .zero, .ninety, 0),
-    ])
+    @Test(
+        "Saved, file and page rotations add up, mod 360",
+        arguments: [
+            (0, RotationAngle.zero, RotationAngle.zero, 0),
+            (90, .ninety, .zero, 180),
+            (90, .ninety, .oneEighty, 0),
+            (270, .oneEighty, .twoSeventy, 0),
+            (180, .zero, .ninety, 270),
+            (-90, .zero, .ninety, 0),
+        ])
     func composition(saved: Int, file: RotationAngle, page: RotationAngle, expected: Int) {
         let rotation = PDFRotation(file: file, pages: [0: page])
         #expect(rotation.degrees(forPage: 0, savedRotation: saved) == expected)
@@ -99,8 +102,8 @@ struct PerPageExportTests {
 
         #expect(merged.pageCount == count)
         #expect(merged.page(at: 0)?.rotation == 90)  // 90 + 90 + 270 = 450
-        #expect(merged.page(at: 1)?.rotation == 0)   // 180 + 90 + 90
-        for index in 2 ..< count {
+        #expect(merged.page(at: 1)?.rotation == 0)  // 180 + 90 + 90
+        for index in 2..<count {
             #expect(merged.page(at: index)?.rotation == 90)
         }
     }
@@ -115,8 +118,8 @@ struct PerPageExportTests {
         let pages = service.splitPDF(urls: [url], rotations: [rotation]).pages
 
         #expect(pages.count == count)
-        #expect(pages[0].document.page(at: 0)?.rotation == 270)   // 270 + 180 + 180
-        #expect(pages[1].document.page(at: 0)?.rotation == 270)   // 0 + 180 + 90
+        #expect(pages[0].document.page(at: 0)?.rotation == 270)  // 270 + 180 + 180
+        #expect(pages[1].document.page(at: 0)?.rotation == 270)  // 0 + 180 + 90
         #expect(pages[1].fileName == SplitPage.fileName(sourceURL: url, pageNumber: 2))
     }
 
@@ -125,10 +128,11 @@ struct PerPageExportTests {
         let url = TestFixtures.sample2PDF
         let count = try pageCount(url)
 
-        let merged = try #require(service.mergePDFs(
-            urls: [url, url],
-            rotations: [PDFRotation(pages: [0: .ninety]), PDFRotation(file: .oneEighty)]
-        ).document)
+        let merged = try #require(
+            service.mergePDFs(
+                urls: [url, url],
+                rotations: [PDFRotation(pages: [0: .ninety]), PDFRotation(file: .oneEighty)]
+            ).document)
 
         #expect(merged.pageCount == count * 2)
         #expect(merged.page(at: 0)?.rotation == 90)
@@ -140,10 +144,11 @@ struct PerPageExportTests {
         let url = TestFixtures.sample2PDF
         let count = try pageCount(url)
 
-        let merged = try #require(service.mergePDFs(urls: [url, url], rotations: [PDFRotation(pages: [99: .ninety])]).document)
+        let merged = try #require(
+            service.mergePDFs(urls: [url, url], rotations: [PDFRotation(pages: [99: .ninety])]).document)
 
         #expect(merged.pageCount == count * 2)
-        for index in 0 ..< merged.pageCount {
+        for index in 0..<merged.pageCount {
             #expect(merged.page(at: index)?.rotation == 0)
         }
     }
@@ -282,7 +287,8 @@ struct ReactorPageRotationTests {
     private func makeReactor(export: MockExportService = MockExportService()) -> BeaverReactor {
         let panels = MockSaveLocationProvider()
         panels.saveURL = destination
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: export)
         reactor.action(.setPDFs([PDFItem(url: TestFixtures.samplePDF), PDFItem(url: TestFixtures.sample2PDF)]))
         return reactor
     }
@@ -380,11 +386,14 @@ struct ReactorPageRotationTests {
         #expect(reactor.state.pdfs[1].pageRotations == [1: .twoSeventy])
 
         await reactor.exportOneFile()
-        #expect(export.calls == [.merge(
-            urls: [TestFixtures.sample2PDF, TestFixtures.samplePDF],
-            rotations: [PDFRotation(pages: [0: .ninety]), PDFRotation(pages: [1: .twoSeventy])],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .merge(
+                    urls: [TestFixtures.sample2PDF, TestFixtures.samplePDF],
+                    rotations: [PDFRotation(pages: [0: .ninety]), PDFRotation(pages: [1: .twoSeventy])],
+                    destination: destination
+                )
+            ])
 
         reactor.action(.undo)
         #expect(reactor.state.pdfs.map(\.id) == [first.id, second.id])
@@ -402,11 +411,14 @@ struct ReactorPageRotationTests {
         await reactor.action(.perform(.split))
         await reactor.action(.didImportFiles([directory]))
 
-        #expect(export.calls == [.split(
-            urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF],
-            rotations: [PDFRotation(file: .ninety, pages: [0: .ninety]), PDFRotation()],
-            directory: directory
-        )])
+        #expect(
+            export.calls == [
+                .split(
+                    urls: [TestFixtures.samplePDF, TestFixtures.sample2PDF],
+                    rotations: [PDFRotation(file: .ninety, pages: [0: .ninety]), PDFRotation()],
+                    directory: directory
+                )
+            ])
     }
 
     @Test func pageViewOpensAndCloses() {
@@ -460,7 +472,8 @@ struct ReactorPageRotationTests {
         let output = directory.appendingPathComponent("merged.pdf")
         let panels = MockSaveLocationProvider()
         panels.saveURL = output
-        let reactor = BeaverReactor(saveLocationProvider: panels, imageService: MockImageService(), exportService: ExportService())
+        let reactor = BeaverReactor(
+            saveLocationProvider: panels, imageService: MockImageService(), exportService: ExportService())
         reactor.action(.setPDFs([PDFItem(url: source), PDFItem(url: TestFixtures.samplePDF)]))
         let id = reactor.state.pdfs[0].id
         reactor.action(.rotate(id: id, direction: .right))
@@ -469,7 +482,7 @@ struct ReactorPageRotationTests {
         await reactor.exportOneFile()
 
         let merged = try #require(PDFDocument(url: output))
-        #expect(merged.page(at: 0)?.rotation == 90)    // 0 + 90 + 0
-        #expect(merged.page(at: 1)?.rotation == 270)   // 90 + 90 + 90
+        #expect(merged.page(at: 0)?.rotation == 90)  // 0 + 90 + 0
+        #expect(merged.page(at: 1)?.rotation == 270)  // 90 + 90 + 90
     }
 }

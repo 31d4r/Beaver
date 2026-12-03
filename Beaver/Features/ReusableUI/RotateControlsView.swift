@@ -34,8 +34,10 @@ struct RotateControlsView: View {
             if let extra {
                 Divider()
                     .frame(height: Constants.dividerHeight)
-                button(extra.title, systemImage: extra.systemImage, label: nil, help: extra.tooltip, action: extra.perform)
-                    .disabled(!extra.isEnabled)
+                button(
+                    extra.title, systemImage: extra.systemImage, label: nil, help: extra.tooltip, action: extra.perform
+                )
+                .disabled(!extra.isEnabled)
             }
         }
         .padding(.horizontal, Constants.capsulePadding)

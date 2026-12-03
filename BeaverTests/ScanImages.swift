@@ -39,7 +39,8 @@ enum ScanImages {
 
     /// Every pixel as RGBA bytes, top row first.
     static func bytes(of image: CGImage) -> [UInt8] {
-        let width = image.width, height = image.height
+        let width = image.width
+        let height = image.height
         var pixels = [UInt8](repeating: 0, count: width * height * 4)
         pixels.withUnsafeMutableBytes { buffer in
             let context = CGContext(
@@ -121,7 +122,8 @@ extension ScanImages.Pixel {
     /// Hue in degrees and HSV saturation from 0 to 1.
     var hueAndSaturation: (hue: Double, saturation: Double) {
         let (r, g, b) = (components[0], components[1], components[2])
-        let top = max(r, g, b), spread = top - min(r, g, b)
+        let top = max(r, g, b)
+        let spread = top - min(r, g, b)
         guard spread > 0 else { return (0, 0) }
         let sector: Double
         if top == r {

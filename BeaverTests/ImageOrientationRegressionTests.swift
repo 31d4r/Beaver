@@ -51,7 +51,8 @@ struct ImageOrientationRegressionTests {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("BeaverOrientation-\(UUID().uuidString)")
             .appendingPathExtension(for: type)
-        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
+        let destination = try #require(
+            CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
         CGImageDestinationAddImage(
             destination,
             Self.markedImage(width: Self.width, height: Self.height),
@@ -65,15 +66,16 @@ struct ImageOrientationRegressionTests {
     private func markerCorner(of image: CGImage) throws -> Corner? {
         let side = 32
         var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        let context = try #require(CGContext(
-            data: &pixels,
-            width: side,
-            height: side,
-            bitsPerComponent: 8,
-            bytesPerRow: side * 4,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
+        let context = try #require(
+            CGContext(
+                data: &pixels,
+                width: side,
+                height: side,
+                bitsPerComponent: 8,
+                bytesPerRow: side * 4,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
         context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
         // Row 0 of a bitmap context's memory is the top of the image.
         func isBlue(row: Int, column: Int) -> Bool {
@@ -96,21 +98,23 @@ struct ImageOrientationRegressionTests {
     private func render(_ page: CGPDFPage) throws -> CGImage {
         let box = page.getBoxRect(.mediaBox)
         let size = RotationAngle(normalizing: Int(page.rotationAngle)).rotatedSize(box.size)
-        let context = try #require(CGContext(
-            data: nil,
-            width: Int(size.width),
-            height: Int(size.height),
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
-        context.concatenate(page.getDrawingTransform(
-            .mediaBox,
-            rect: CGRect(origin: .zero, size: size),
-            rotate: 0,
-            preserveAspectRatio: true
-        ))
+        let context = try #require(
+            CGContext(
+                data: nil,
+                width: Int(size.width),
+                height: Int(size.height),
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ))
+        context.concatenate(
+            page.getDrawingTransform(
+                .mediaBox,
+                rect: CGRect(origin: .zero, size: size),
+                rotate: 0,
+                preserveAspectRatio: true
+            ))
         context.drawPDFPage(page)
         return try #require(context.makeImage())
     }

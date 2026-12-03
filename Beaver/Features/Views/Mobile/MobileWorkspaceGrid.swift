@@ -85,11 +85,13 @@ struct MobileWorkspaceGrid: View {
     /// Columns at least `minimumCardWidth` wide, and the thumbnail edge that fills one.
     private func layout(for width: CGFloat) -> (columns: Int, thumbnail: CGFloat) {
         let available = max(width - 2 * DesignSystem.Mobile.contentPadding, minimumCardWidth)
-        let columns = max(1, GridLayout.columnCount(
-            width: available,
-            minimum: minimumCardWidth,
-            spacing: DesignSystem.Mobile.gridSpacing
-        ))
+        let columns = max(
+            1,
+            GridLayout.columnCount(
+                width: available,
+                minimum: minimumCardWidth,
+                spacing: DesignSystem.Mobile.gridSpacing
+            ))
         let cell = (available - CGFloat(columns - 1) * DesignSystem.Mobile.gridSpacing) / CGFloat(columns)
         return (columns, max(floor(cell - 2 * Constants.cardHighlightPadding), Constants.minimumThumbnail))
     }

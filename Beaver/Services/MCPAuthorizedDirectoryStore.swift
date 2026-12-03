@@ -5,7 +5,10 @@ import Security
 
 /// Shared metadata and bookmark handoff. Persistent bookmarks belong to the agent.
 struct MCPAuthorizedDirectoryStore: Sendable {
-    enum StoreError: Error { case keychain(OSStatus), invalidDirectory, corruptRecord }
+    enum StoreError: Error {
+        case keychain(OSStatus)
+        case invalidDirectory, corruptRecord
+    }
     enum State: String, Codable, Sendable { case pending, ready, needsAuthorization }
     struct DirectoryIdentity: Codable, Equatable, Sendable {
         let device: UInt64
@@ -24,15 +27,18 @@ struct MCPAuthorizedDirectoryStore: Sendable {
 
     static func shared() throws -> Self {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "MCPKeychainAccessGroup") as? String,
-              !group.isEmpty, !group.contains("$(") else { throw StoreError.corruptRecord }
+            !group.isEmpty, !group.contains("$(")
+        else { throw StoreError.corruptRecord }
         return Self(accessGroup: group)
     }
 
     private var base: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
-         kSecAttrService as String: service,
-         kSecAttrAccessGroup as String: accessGroup,
-         kSecUseDataProtectionKeychain as String: true]
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccessGroup as String: accessGroup,
+            kSecUseDataProtectionKeychain as String: true,
+        ]
     }
 
     func list() throws -> [Record] {
@@ -54,7 +60,9 @@ struct MCPAuthorizedDirectoryStore: Sendable {
         }
         guard let identity = Self.directoryIdentity(url) else { throw StoreError.invalidDirectory }
         let bookmark = try url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
-        let record = Record(id: UUID().uuidString, path: url.standardizedFileURL.path, bookmark: bookmark, state: .pending, identity: identity)
+        let record = Record(
+            id: UUID().uuidString, path: url.standardizedFileURL.path, bookmark: bookmark, state: .pending,
+            identity: identity)
         var query = base
         query[kSecAttrAccount as String] = record.id
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
@@ -64,15 +72,18 @@ struct MCPAuthorizedDirectoryStore: Sendable {
     }
 
     func remove(_ id: String) throws {
-        var query = base; query[kSecAttrAccount as String] = id
+        var query = base
+        query[kSecAttrAccount as String] = id
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw StoreError.keychain(status) }
     }
 
     /// Updates only an existing item. A concurrently removed grant cannot be recreated.
     private func update(_ record: Record) throws -> Bool {
-        var query = base; query[kSecAttrAccount as String] = record.id
-        let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: try JSONEncoder().encode(record)] as CFDictionary)
+        var query = base
+        query[kSecAttrAccount as String] = record.id
+        let status = SecItemUpdate(
+            query as CFDictionary, [kSecValueData as String: try JSONEncoder().encode(record)] as CFDictionary)
         if status == errSecItemNotFound { return false }
         guard status == errSecSuccess else { throw StoreError.keychain(status) }
         return true
@@ -98,20 +109,33 @@ struct MCPAuthorizedDirectoryStore: Sendable {
     func validateForAgent(includeReady: Bool = true) throws -> [Record] {
         var checked: [Record] = []
         for var record in try list() {
-            if record.state == .ready && !includeReady { checked.append(record); continue }
+            if record.state == .ready && !includeReady {
+                checked.append(record)
+                continue
+            }
             do {
                 var stale = false
-                let options: URL.BookmarkResolutionOptions = record.state == .pending
+                let options: URL.BookmarkResolutionOptions =
+                    record.state == .pending
                     ? [.withoutUI, .withoutMounting] : [.withSecurityScope, .withoutUI, .withoutMounting]
-                guard record.state != .needsAuthorization else { checked.append(record); continue }
-                let url = try URL(resolvingBookmarkData: record.bookmark, options: options, relativeTo: nil, bookmarkDataIsStale: &stale)
-                guard Self.permitsResolution(record, url: url, stale: stale) else { throw StoreError.invalidDirectory }
+                guard record.state != .needsAuthorization else {
+                    checked.append(record)
+                    continue
+                }
+                let url = try URL(
+                    resolvingBookmarkData: record.bookmark, options: options, relativeTo: nil,
+                    bookmarkDataIsStale: &stale)
+                guard Self.permitsResolution(record, url: url, stale: stale) else {
+                    throw StoreError.invalidDirectory
+                }
                 guard url.startAccessingSecurityScopedResource() else { throw StoreError.invalidDirectory }
                 defer { url.stopAccessingSecurityScopedResource() }
                 guard let expected = record.identity,
-                      Self.directoryIdentity(url) == expected else { throw StoreError.invalidDirectory }
+                    Self.directoryIdentity(url) == expected
+                else { throw StoreError.invalidDirectory }
                 if record.state == .pending {
-                    record.bookmark = try url.bookmarkData(options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
+                    record.bookmark = try url.bookmarkData(
+                        options: [.withSecurityScope], includingResourceValuesForKeys: nil, relativeTo: nil)
                     record.state = .ready
                     guard try update(record) else { continue }
                 }

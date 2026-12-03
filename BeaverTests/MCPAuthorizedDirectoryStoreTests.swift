@@ -6,15 +6,21 @@ import Testing
 struct MCPAuthorizedDirectoryStoreTests {
     @Test func rejectsStaleAndMovedPersistentBookmarks() {
         let root = URL(fileURLWithPath: "/tmp/beaver-authorized", isDirectory: true)
-        let record = MCPAuthorizedDirectoryStore.Record(id: "test", path: root.path, bookmark: Data(), state: .ready, identity: .init(device: 1, inode: 1))
+        let record = MCPAuthorizedDirectoryStore.Record(
+            id: "test", path: root.path, bookmark: Data(), state: .ready, identity: .init(device: 1, inode: 1))
         #expect(MCPAuthorizedDirectoryStore.permitsResolution(record, url: root, stale: false))
         #expect(!MCPAuthorizedDirectoryStore.permitsResolution(record, url: root, stale: true))
-        #expect(!MCPAuthorizedDirectoryStore.permitsResolution(record, url: root.appendingPathComponent("../outside"), stale: false))
-        #expect(!MCPAuthorizedDirectoryStore.permitsResolution(record, url: URL(string: "https://example.com")!, stale: false))
+        #expect(
+            !MCPAuthorizedDirectoryStore.permitsResolution(
+                record, url: root.appendingPathComponent("../outside"), stale: false))
+        #expect(
+            !MCPAuthorizedDirectoryStore.permitsResolution(
+                record, url: URL(string: "https://example.com")!, stale: false))
     }
 
     @Test func detectsDirectoryReplacement() throws {
-        let parent = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let parent = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: parent) }
         let original = parent.appendingPathComponent("original", isDirectory: true)
         let moved = parent.appendingPathComponent("moved", isDirectory: true)
@@ -27,7 +33,8 @@ struct MCPAuthorizedDirectoryStoreTests {
     }
 
     @Test func refusesSymbolicLinkAsDirectoryRoot() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(
+            UUID().uuidString, isDirectory: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let target = root.appendingPathComponent("target", isDirectory: true)
         let link = root.appendingPathComponent("link", isDirectory: true)

@@ -1,5 +1,6 @@
 import BeaverCore
 import XCTest
+
 @testable import Beaver
 
 final class PDFRotationMapperTests: XCTestCase {
@@ -8,7 +9,7 @@ final class PDFRotationMapperTests: XCTestCase {
         let urlB = URL(fileURLWithPath: "/tmp/b.pdf")
         let pdfs = [
             PDFItem(url: urlA, rotationAngle: .ninety),
-            PDFItem(url: urlB, rotationAngle: .oneEighty)
+            PDFItem(url: urlB, rotationAngle: .oneEighty),
         ]
 
         let mapped = PDFRotationMapper.mapRotationAngles(

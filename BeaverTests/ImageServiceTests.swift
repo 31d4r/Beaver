@@ -1,5 +1,6 @@
 import BeaverCore
 import XCTest
+
 @testable import Beaver
 
 final class ImageServiceTests: XCTestCase {

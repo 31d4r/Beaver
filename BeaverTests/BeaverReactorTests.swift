@@ -1,6 +1,7 @@
 import BeaverCore
 import Foundation
 import Testing
+
 @testable import Beaver
 
 /// The unified workspace: adding, selecting, removing with undo, and Quick Look.
@@ -18,7 +19,8 @@ struct BeaverReactorTests {
     /// A PDF, an image, a PDF and an image, in that order.
     private func makeMixedReactor() async -> BeaverReactor {
         let reactor = makeReactor()
-        await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
+        await reactor.action(
+            .addFiles([TestFixtures.samplePDF, TestFixtures.samplePNG, TestFixtures.sample2PDF, secondPNG]))
         return reactor
     }
 
