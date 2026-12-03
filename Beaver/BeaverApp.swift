@@ -22,6 +22,10 @@ struct BeaverApp: App {
             BeaverCommands()
         }
 
+        Settings {
+            MCPSettingsView()
+        }
+
         Window(DesignSystem.Shortcuts.windowTitle, id: DesignSystem.Shortcuts.windowID) {
             KeyboardShortcutsView()
         }

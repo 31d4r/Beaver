@@ -7,6 +7,24 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F10000000000000000000040 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000041 /* PrivacyInfo.xcprivacy */; };
+		F10000000000000000000035 /* MCPDocumentTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000036 /* MCPDocumentTools.swift */; };
+		F10000000000000000000034 /* MCPAuthorizedDirectoryStore.swift in Tests */ = {isa = PBXBuildFile; fileRef = F10000000000000000000030 /* MCPAuthorizedDirectoryStore.swift */; };
+		F10000000000000000000031 /* MCPFileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000032 /* MCPFileAccess.swift */; };
+		F10000000000000000000033 /* MCPFileAccess.swift in Tests */ = {isa = PBXBuildFile; fileRef = F10000000000000000000032 /* MCPFileAccess.swift */; };
+		F1000000000000000000002F /* MCPAuthorizedDirectoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000030 /* MCPAuthorizedDirectoryStore.swift */; };
+		F1000000000000000000002D /* MCPCredentialStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000002E /* MCPCredentialStore.swift */; };
+		F1000000000000000000002B /* MCPHTTPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000002C /* MCPHTTPServer.swift */; };
+		F10000000000000000000028 /* MCPHTTPRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000029 /* MCPHTTPRequest.swift */; };
+		F1000000000000000000002A /* MCPHTTPRequest.swift in Tests */ = {isa = PBXBuildFile; fileRef = F10000000000000000000029 /* MCPHTTPRequest.swift */; };
+		F10000000000000000000027 /* MCPHTTPAccess.swift in Tests */ = {isa = PBXBuildFile; fileRef = F10000000000000000000026 /* MCPHTTPAccess.swift */; };
+		F10000000000000000000025 /* MCPHTTPAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000026 /* MCPHTTPAccess.swift */; };
+		F10000000000000000000017 /* SystemPackage in Agent Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000018 /* SystemPackage */; };
+		F10000000000000000000012 /* MCP in Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000013 /* MCP */; };
+		F10000000000000000000014 /* BeaverCore in Agent Frameworks */ = {isa = PBXBuildFile; productRef = F10000000000000000000015 /* BeaverCore */; };
+		F10000000000000000000001 /* BeaverMCPAgent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* BeaverMCPAgent.swift */; };
+		F10000000000000000000003 /* BeaverMCPAgent in Embed Helper Tools */ = {isa = PBXBuildFile; fileRef = F10000000000000000000004 /* BeaverMCPAgent */; platformFilter = macos; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		F10000000000000000000005 /* Launch agent plist in Embed Launch Agents */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* com.eldartutnjic.PDFHub.mcp.plist */; platformFilter = macos; };
 		B3A0C0DE2E00000000000001 /* BeaverCore in Frameworks */ = {isa = PBXBuildFile; productRef = B3A0C0DE2E00000000000002 /* BeaverCore */; };
 		CE22519C2D848668003F6736 /* AsyncReactor in Frameworks */ = {isa = PBXBuildFile; productRef = CE22519B2D848668003F6736 /* AsyncReactor */; };
 /* End PBXBuildFile section */
@@ -29,6 +47,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		F10000000000000000000041 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		F10000000000000000000036 /* MCPDocumentTools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPDocumentTools.swift; sourceTree = "<group>"; };
+		F10000000000000000000032 /* MCPFileAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPFileAccess.swift; sourceTree = "<group>"; };
+		F10000000000000000000030 /* MCPAuthorizedDirectoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beaver/Services/MCPAuthorizedDirectoryStore.swift; sourceTree = SOURCE_ROOT; };
+		F1000000000000000000002E /* MCPCredentialStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Beaver/Services/MCPCredentialStore.swift; sourceTree = SOURCE_ROOT; };
+		F1000000000000000000002C /* MCPHTTPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHTTPServer.swift; sourceTree = "<group>"; };
+		F10000000000000000000029 /* MCPHTTPRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHTTPRequest.swift; sourceTree = "<group>"; };
+		F10000000000000000000026 /* MCPHTTPAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHTTPAccess.swift; sourceTree = "<group>"; };
+		F10000000000000000000002 /* BeaverMCPAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BeaverMCPAgent.swift; sourceTree = "<group>"; };
+		F10000000000000000000004 /* BeaverMCPAgent */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BeaverMCPAgent.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F10000000000000000000006 /* com.eldartutnjic.PDFHub.mcp.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = com.eldartutnjic.PDFHub.mcp.plist; sourceTree = "<group>"; };
 		A1B2C3D42D848628003F6701 /* BeaverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeaverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE2251882D848628003F6736 /* Beaver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Beaver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4A0UITEST00000000000001 /* BeaverUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeaverUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -66,7 +95,13 @@
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		F10000000000000000000009 /* Embed Helper Tools */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Library/LoginItems; dstSubfolderSpec = 1; files = (F10000000000000000000003 /* BeaverMCPAgent in Embed Helper Tools */, ); name = "Embed Helper Tools"; runOnlyForDeploymentPostprocessing = 0; };
+		F1000000000000000000000A /* Embed Launch Agents */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Library/LaunchAgents; dstSubfolderSpec = 1; files = (F10000000000000000000005 /* Launch agent plist in Embed Launch Agents */, ); name = "Embed Launch Agents"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFrameworksBuildPhase section */
+		F1000000000000000000000B /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000012 /* MCP in Frameworks */, F10000000000000000000014 /* BeaverCore in Agent Frameworks */, F10000000000000000000017 /* SystemPackage in Agent Frameworks */, ); runOnlyForDeploymentPostprocessing = 0; };
 		A1B2C3D42D848628003F6704 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -93,10 +128,12 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F1000000000000000000000C /* BeaverMCPAgent */ = {isa = PBXGroup; children = (F10000000000000000000002 /* BeaverMCPAgent.swift */, F10000000000000000000026 /* MCPHTTPAccess.swift */, F10000000000000000000029 /* MCPHTTPRequest.swift */, F1000000000000000000002C /* MCPHTTPServer.swift */, F10000000000000000000032 /* MCPFileAccess.swift */, F10000000000000000000036 /* MCPDocumentTools.swift */, F1000000000000000000002E /* MCPCredentialStore.swift */, F10000000000000000000030 /* MCPAuthorizedDirectoryStore.swift */, F10000000000000000000006 /* com.eldartutnjic.PDFHub.mcp.plist */, F10000000000000000000041 /* PrivacyInfo.xcprivacy */, ); path = BeaverMCPAgent; sourceTree = "<group>"; };
 		CE22517F2D848628003F6736 = {
 			isa = PBXGroup;
 			children = (
 				CECDD78E2D8AE8F700FE7AD7 /* Beaver */,
+				F1000000000000000000000C /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6706 /* BeaverTests */,
 				B4A0UITEST00000000000006 /* BeaverUITests */,
 				CE2251892D848628003F6736 /* Products */,
@@ -107,6 +144,7 @@
 			isa = PBXGroup;
 			children = (
 				CE2251882D848628003F6736 /* Beaver.app */,
+				F10000000000000000000004 /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6701 /* BeaverTests.xctest */,
 				B4A0UITEST00000000000001 /* BeaverUITests.xctest */,
 			);
@@ -116,6 +154,18 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		F10000000000000000000008 /* BeaverMCPAgent */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F1000000000000000000000D /* Build configuration list for BeaverMCPAgent */;
+			buildPhases = (F1000000000000000000000E /* Sources */, F1000000000000000000000B /* Frameworks */, F10000000000000000000042 /* Resources */, );
+			buildRules = ();
+			dependencies = ();
+			name = BeaverMCPAgent;
+			packageProductDependencies = (F10000000000000000000013 /* MCP */, F10000000000000000000015 /* BeaverCore */, F10000000000000000000018 /* SystemPackage */, );
+			productName = BeaverMCPAgent;
+			productReference = F10000000000000000000004 /* BeaverMCPAgent */;
+			productType = "com.apple.product-type.application";
+		};
 		A1B2C3D42D848628003F6702 /* BeaverTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = A1B2C3D42D848628003F6709 /* Build configuration list for PBXNativeTarget "BeaverTests" */;
@@ -146,6 +196,8 @@
 				CE2251842D848628003F6736 /* Sources */,
 				CE2251852D848628003F6736 /* Frameworks */,
 				CE2251862D848628003F6736 /* Resources */,
+				F10000000000000000000009 /* Embed Helper Tools */,
+				F1000000000000000000000A /* Embed Launch Agents */,
 			);
 			buildRules = (
 			);
@@ -228,6 +280,8 @@
 			mainGroup = CE22517F2D848628003F6736;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				F10000000000000000000019 /* XCRemoteSwiftPackageReference "swift-system" */,
+				F10000000000000000000016 /* XCRemoteSwiftPackageReference "swift-sdk" */,
 				CE22519A2D848668003F6736 /* XCRemoteSwiftPackageReference "AsyncReactor" */,
 				B3A0C0DE2E00000000000003 /* XCLocalSwiftPackageReference "BeaverCore" */,
 			);
@@ -237,6 +291,7 @@
 			projectRoot = "";
 			targets = (
 				CE2251872D848628003F6736 /* Beaver */,
+				F10000000000000000000008 /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6702 /* BeaverTests */,
 				B4A0UITEST00000000000002 /* BeaverUITests */,
 			);
@@ -244,6 +299,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		F10000000000000000000042 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000040 /* PrivacyInfo.xcprivacy in Resources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		A1B2C3D42D848628003F6705 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -268,10 +324,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		F1000000000000000000000E /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (F10000000000000000000001 /* BeaverMCPAgent.swift in Sources */, F10000000000000000000025 /* MCPHTTPAccess.swift in Sources */, F10000000000000000000028 /* MCPHTTPRequest.swift in Sources */, F1000000000000000000002B /* MCPHTTPServer.swift in Sources */, F1000000000000000000002D /* MCPCredentialStore.swift in Sources */, F1000000000000000000002F /* MCPAuthorizedDirectoryStore.swift in Sources */, F10000000000000000000031 /* MCPFileAccess.swift in Sources */, F10000000000000000000035 /* MCPDocumentTools.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		A1B2C3D42D848628003F6703 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F10000000000000000000027 /* MCPHTTPAccess.swift in Tests */,
+				F1000000000000000000002A /* MCPHTTPRequest.swift in Tests */,
+				F10000000000000000000033 /* MCPFileAccess.swift in Tests */,
+				F10000000000000000000034 /* MCPAuthorizedDirectoryStore.swift in Tests */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -305,6 +366,8 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		F10000000000000000000010 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = BeaverMCPAgent/BeaverMCPAgent.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; CURRENT_PROJECT_VERSION = 2; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; INFOPLIST_FILE = BeaverMCPAgent/Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.eldartutnjic.PDFHub.BeaverMCPAgent; PRODUCT_NAME = BeaverMCPAgent; SDKROOT = macosx; SKIP_INSTALL = YES; SUPPORTED_PLATFORMS = macosx; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; }; name = Debug; };
+		F10000000000000000000011 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = BeaverMCPAgent/BeaverMCPAgent.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; CURRENT_PROJECT_VERSION = 2; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; INFOPLIST_FILE = BeaverMCPAgent/Info.plist; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = com.eldartutnjic.PDFHub.BeaverMCPAgent; PRODUCT_NAME = BeaverMCPAgent; SDKROOT = macosx; SKIP_INSTALL = YES; SUPPORTED_PLATFORMS = macosx; SWIFT_STRICT_CONCURRENCY = complete; SWIFT_VERSION = 6.0; }; name = Release; };
 		A1B2C3D42D848628003F670A /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -496,6 +559,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphone*]" = "BeaverMCPAgent.app com.eldartutnjic.PDFHub.mcp.plist";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Beaver/Info.plist;
 				"INFOPLIST_FILE[sdk=iphone*]" = "Beaver/Info-iOS.plist";
@@ -546,6 +610,7 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphone*]" = "BeaverMCPAgent.app com.eldartutnjic.PDFHub.mcp.plist";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Beaver/Info.plist;
 				"INFOPLIST_FILE[sdk=iphone*]" = "Beaver/Info-iOS.plist";
@@ -632,6 +697,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		F1000000000000000000000D /* Build configuration list for BeaverMCPAgent */ = {isa = XCConfigurationList; buildConfigurations = (F10000000000000000000010 /* Debug */, F10000000000000000000011 /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A1B2C3D42D848628003F6709 /* Build configuration list for PBXNativeTarget "BeaverTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -678,6 +744,8 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		F10000000000000000000019 /* XCRemoteSwiftPackageReference "swift-system" */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/apple/swift-system.git"; requirement = {kind = exactVersion; version = 1.6.6; }; };
+		F10000000000000000000016 /* XCRemoteSwiftPackageReference "swift-sdk" */ = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/modelcontextprotocol/swift-sdk.git"; requirement = {kind = exactVersion; version = 0.12.1; }; };
 		CE22519A2D848668003F6736 /* XCRemoteSwiftPackageReference "AsyncReactor" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/diamirio/AsyncReactor";
@@ -689,6 +757,9 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		F10000000000000000000018 /* SystemPackage */ = {isa = XCSwiftPackageProductDependency; package = F10000000000000000000019 /* XCRemoteSwiftPackageReference "swift-system" */; productName = SystemPackage; };
+		F10000000000000000000013 /* MCP */ = {isa = XCSwiftPackageProductDependency; package = F10000000000000000000016 /* XCRemoteSwiftPackageReference "swift-sdk" */; productName = MCP; };
+		F10000000000000000000015 /* BeaverCore */ = {isa = XCSwiftPackageProductDependency; package = B3A0C0DE2E00000000000003 /* XCLocalSwiftPackageReference "BeaverCore" */; productName = BeaverCore; };
 		B3A0C0DE2E00000000000002 /* BeaverCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = BeaverCore;

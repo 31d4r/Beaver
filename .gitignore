@@ -152,3 +152,9 @@ xcuserdata
 
 # Xcode-generated local package state
 .swiftpm/
+
+# Xcode profiling and test output
+*.profraw
+*.profdata
+default.profra
+*.xcresult/

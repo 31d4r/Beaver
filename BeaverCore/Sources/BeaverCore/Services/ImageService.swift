@@ -55,7 +55,13 @@ public struct ImageConversionResult {
 /// Reads images with ImageIO and draws PDFs with Core Graphics, so it works on
 /// macOS and iOS without AppKit or UIKit.
 public struct ImageService: ImageServiceProtocol {
-    public init() {}
+    private let sourceProvider: @Sendable (URL) -> CGImageSource?
+
+    public init(sourceProvider: @escaping @Sendable (URL) -> CGImageSource? = { url in
+        CGImageSourceCreateWithURL(url as CFURL, [kCGImageSourceShouldCache: false] as CFDictionary)
+    }) {
+        self.sourceProvider = sourceProvider
+    }
 
     public func thumbnail(for url: URL, maxPixelSize: Int) -> CGImage? {
         guard let source = makeSource(for: url) else { return nil }
@@ -180,8 +186,7 @@ public struct ImageService: ImageServiceProtocol {
     }
 
     private func makeSource(for url: URL) -> CGImageSource? {
-        let options = [kCGImageSourceShouldCache: false] as CFDictionary
-        return CGImageSourceCreateWithURL(url as CFURL, options)
+        sourceProvider(url)
     }
 
     /// The first frame, rotated by its EXIF orientation and at most `maxPixelSize` on its longest side.

@@ -121,7 +121,7 @@ final class AccessibilityAuditUITests: XCTestCase {
                     element.map { String(describing: $0.elementType) },
                     element?.debugDescription
                 ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " | ")
-                let detail = "[\(issue.auditType)] \(issue.compactDescription) — \(elementDesc.isEmpty ? "(no element)" : elementDesc)"
+                let detail = "[\(issue.auditType)] \(issue.compactDescription) - \(elementDesc.isEmpty ? "(no element)" : elementDesc)"
                 issues.append(detail)
                 NSLog("A11Y_ISSUE %@", detail)
                 return true
@@ -153,7 +153,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         if description.hasPrefix("Contrast"), filters.contains(label) { return true }
 
         // Bottom-bar / nav Menu labels report "Dynamic Type partially unsupported" for Text
-        // styled with `.font(.body)` too — system chrome limitation on iOS 26.
+        // styled with `.font(.body)` too - system chrome limitation on iOS 26.
         if description.contains("Dynamic Type") {
             if systemChrome.contains(label) || label == "Actions" || label == "Select"
                 || label.hasPrefix("Scan ") {
