@@ -95,9 +95,10 @@ final class ScanReactor: AsyncReactor {
         writePDF: PDFWriter? = nil
     ) {
         self.builder = builder
-        self.writePDF = writePDF ?? { pages, url, recognizeText in
-            try await builder.writePDF(pages, to: url, recognizeText: recognizeText)
-        }
+        self.writePDF =
+            writePDF ?? { pages, url, recognizeText in
+                try await builder.writePDF(pages, to: url, recognizeText: recognizeText)
+            }
         self.saveLocationProvider = saveLocationProvider
         self.defaultName = ScanFileName.make(prefix: DesignSystem.Scan.namePrefix, date: date)
         self.state = State(name: defaultName, makeTextSearchable: TextSearchablePreference.isEnabled)
@@ -134,7 +135,8 @@ final class ScanReactor: AsyncReactor {
             state.pages[index].rotation = direction == .left ? rotation.rotatedLeft : rotation.rotatedRight
         case .setQuad(let quad, let id):
             guard state.canEdit, quad.isConvex,
-                  let index = state.pages.firstIndex(where: { $0.id == id }) else { return }
+                let index = state.pages.firstIndex(where: { $0.id == id })
+            else { return }
             state.pages[index].quad = quad
         case .move(let offsets, let destination):
             guard state.canEdit else { return }
@@ -243,7 +245,8 @@ final class ScanReactor: AsyncReactor {
     private func save() async {
         guard state.canSave else { return }
         let name = ScanFileName.sanitized(state.name) ?? defaultName
-        guard let url = saveLocationProvider.saveLocation(defaultName: "\(name).pdf", prompt: DesignSystem.Scan.save) else {
+        guard let url = saveLocationProvider.saveLocation(defaultName: "\(name).pdf", prompt: DesignSystem.Scan.save)
+        else {
             state.errorMessage = DesignSystem.Scan.saveFailed
             return
         }

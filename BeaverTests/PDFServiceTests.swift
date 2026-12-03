@@ -1,6 +1,7 @@
 import BeaverCore
 import PDFKit
 import XCTest
+
 @testable import Beaver
 
 final class PDFServiceTests: XCTestCase {
@@ -16,7 +17,7 @@ final class PDFServiceTests: XCTestCase {
         let urls = [TestFixtures.samplePDF, TestFixtures.sample2PDF]
         let rotationAngles = [
             TestFixtures.samplePDF: 90,
-            TestFixtures.sample2PDF: 180
+            TestFixtures.sample2PDF: 180,
         ]
 
         let merged = service.mergePDFs(

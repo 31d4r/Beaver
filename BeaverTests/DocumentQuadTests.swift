@@ -11,7 +11,7 @@ struct DocumentQuadTests {
     )
 
     @Test(arguments: [
-        [0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1], [1, 3, 0, 2], [0, 2, 1, 3]
+        [0, 1, 2, 3], [3, 2, 1, 0], [2, 0, 3, 1], [1, 3, 0, 2], [0, 2, 1, 3],
     ])
     func ordersCornersClockwiseFromTopLeft(order: [Int]) throws {
         let points = order.map { expected.corners[$0] }
@@ -31,7 +31,9 @@ struct DocumentQuadTests {
 
     @Test func needsFourDistinctPoints() {
         #expect(DocumentQuad(unordered: Array(expected.corners.prefix(3))) == nil)
-        #expect(DocumentQuad(unordered: [expected.topLeft, expected.topLeft, expected.topRight, expected.bottomRight]) == nil)
+        #expect(
+            DocumentQuad(unordered: [expected.topLeft, expected.topLeft, expected.topRight, expected.bottomRight])
+                == nil)
     }
 
     @Test func orderingKeepsAnAlreadyOrderedQuad() throws {
@@ -65,7 +67,8 @@ struct DocumentQuadTests {
 
     @Test func areaIsTheShareOfTheImage() {
         #expect(DocumentQuad.fullImage.area == 1)
-        let half = DocumentQuad.fullImage.moving(.topRight, to: CGPoint(x: 0.5, y: 1)).moving(.bottomRight, to: CGPoint(x: 0.5, y: 0))
+        let half = DocumentQuad.fullImage.moving(.topRight, to: CGPoint(x: 0.5, y: 1)).moving(
+            .bottomRight, to: CGPoint(x: 0.5, y: 0))
         #expect(abs(half.area - 0.5) < 0.0001)
     }
 }

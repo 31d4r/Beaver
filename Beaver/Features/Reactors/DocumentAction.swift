@@ -49,18 +49,22 @@ enum DocumentAction: CaseIterable, Equatable, Sendable {
         switch self {
         case .merge:
             if pdfs > 0 && images > 0 { return .unavailable(.mergeTakesOnlyPDFs) }
-            return pdfs >= 2 ? .available(count: pdfs, selection: selection) : .unavailable(.needsTwoPDFs(selection: selection))
+            return pdfs >= 2
+                ? .available(count: pdfs, selection: selection) : .unavailable(.needsTwoPDFs(selection: selection))
         case .split:
-            return pdfs >= 1 ? .available(count: pdfs, selection: selection) : .unavailable(.needsPDF(selection: selection))
+            return pdfs >= 1
+                ? .available(count: pdfs, selection: selection) : .unavailable(.needsPDF(selection: selection))
         case .convert:
             if pdfs > 0 && images > 0 { return .unavailable(.convertTakesOnlyImages) }
-            return images >= 1 ? .available(count: images, selection: selection) : .unavailable(.needsImages(selection: selection))
+            return images >= 1
+                ? .available(count: images, selection: selection) : .unavailable(.needsImages(selection: selection))
         case .combine:
             return pdfs > 0 && images > 0
                 ? .available(count: targets.count, selection: selection)
                 : .unavailable(.needsBothKinds(selection: selection))
         case .exportPNG, .exportJPEG:
-            return pdfs >= 1 ? .available(count: pdfs, selection: selection) : .unavailable(.needsPDFForImages(selection: selection))
+            return pdfs >= 1
+                ? .available(count: pdfs, selection: selection) : .unavailable(.needsPDFForImages(selection: selection))
         }
     }
 

@@ -4,6 +4,7 @@ import ImageIO
 import PDFKit
 import Testing
 import UniformTypeIdentifiers
+
 @testable import Beaver
 
 struct MoveDirectionTests {
@@ -100,13 +101,17 @@ struct ReactorReorderTests {
         return reactor
     }
 
-    private func pdfReactor(export: any ExportServiceProtocol = MockExportService(), panels: MockSaveLocationProvider = MockSaveLocationProvider()) -> BeaverReactor {
+    private func pdfReactor(
+        export: any ExportServiceProtocol = MockExportService(),
+        panels: MockSaveLocationProvider = MockSaveLocationProvider()
+    ) -> BeaverReactor {
         let reactor = makeReactor(panels: panels, export: export)
-        reactor.action(.setPDFs([
-            PDFItem(url: TestFixtures.samplePDF),
-            PDFItem(url: TestFixtures.sample2PDF),
-            PDFItem(url: URL(fileURLWithPath: "/tmp/beaver-tests/third.pdf")),
-        ]))
+        reactor.action(
+            .setPDFs([
+                PDFItem(url: TestFixtures.samplePDF),
+                PDFItem(url: TestFixtures.sample2PDF),
+                PDFItem(url: URL(fileURLWithPath: "/tmp/beaver-tests/third.pdf")),
+            ]))
         return reactor
     }
 
@@ -156,20 +161,24 @@ struct ReactorReorderTests {
         panels.saveURL = destination
         let export = MockExportService()
         let reactor = makeReactor(panels: panels, export: export)
-        reactor.action(.setPDFs([
-            PDFItem(url: TestFixtures.samplePDF),
-            PDFItem(url: TestFixtures.sample2PDF, rotationAngle: .oneEighty),
-        ]))
+        reactor.action(
+            .setPDFs([
+                PDFItem(url: TestFixtures.samplePDF),
+                PDFItem(url: TestFixtures.sample2PDF, rotationAngle: .oneEighty),
+            ]))
         let second = reactor.state.pdfs[1]
 
         reactor.action(.move(id: second.id, to: 0))
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.merge(
-            urls: [TestFixtures.sample2PDF, TestFixtures.samplePDF],
-            rotations: [PDFRotation(file: .oneEighty), .none],
-            destination: destination
-        )])
+        #expect(
+            export.calls == [
+                .merge(
+                    urls: [TestFixtures.sample2PDF, TestFixtures.samplePDF],
+                    rotations: [PDFRotation(file: .oneEighty), .none],
+                    destination: destination
+                )
+            ])
     }
 
     @Test func mergedFilePageOrderFollowsNewOrder() async throws {
@@ -181,10 +190,11 @@ struct ReactorReorderTests {
         let panels = MockSaveLocationProvider()
         panels.saveURL = output
         let reactor = makeReactor(panels: panels, export: ExportService())
-        reactor.action(.setPDFs([
-            PDFItem(url: TestFixtures.samplePDF),
-            PDFItem(url: TestFixtures.sample2PDF, rotationAngle: .ninety),
-        ]))
+        reactor.action(
+            .setPDFs([
+                PDFItem(url: TestFixtures.samplePDF),
+                PDFItem(url: TestFixtures.sample2PDF, rotationAngle: .ninety),
+            ]))
         reactor.action(.move(id: reactor.state.pdfs[1].id, to: 0))
 
         await reactor.exportOneFile()
@@ -194,7 +204,8 @@ struct ReactorReorderTests {
         let merged = try #require(PDFDocument(url: output))
         #expect(merged.pageCount == first.pageCount + second.pageCount)
         for index in 0..<merged.pageCount {
-            let source = index < first.pageCount
+            let source =
+                index < first.pageCount
                 ? first.page(at: index)
                 : second.page(at: index - first.pageCount)
             let page = merged.page(at: index)
@@ -240,7 +251,11 @@ struct ReactorReorderTests {
         reactor.action(.move(id: reactor.state.images[2].id, to: 0))
         await reactor.exportOneFile()
 
-        #expect(export.calls == [.convert(urls: [urls[2], urls[0], urls[1]], rotations: [.zero, .zero, .zero], destination: destination)])
+        #expect(
+            export.calls == [
+                .convert(
+                    urls: [urls[2], urls[0], urls[1]], rotations: [.zero, .zero, .zero], destination: destination)
+            ])
     }
 
     @Test func convertedFilePageOrderFollowsNewOrder() async throws {

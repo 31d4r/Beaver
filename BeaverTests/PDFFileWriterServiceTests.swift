@@ -1,6 +1,7 @@
 import BeaverCore
 import PDFKit
 import XCTest
+
 @testable import Beaver
 
 final class PDFFileWriterServiceTests: XCTestCase {
@@ -20,7 +21,7 @@ final class PDFFileWriterServiceTests: XCTestCase {
         let writer = PDFFileWriterService(fileIOService: mockIO)
         let pages = [
             SplitPage(document: PDFDocument(url: TestFixtures.samplePDF)!, fileName: "a_page-1.pdf"),
-            SplitPage(document: PDFDocument(url: TestFixtures.sample2PDF)!, fileName: "b_page-1.pdf")
+            SplitPage(document: PDFDocument(url: TestFixtures.sample2PDF)!, fileName: "b_page-1.pdf"),
         ]
         let directory = URL(fileURLWithPath: "/tmp")
 

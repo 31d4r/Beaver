@@ -65,11 +65,13 @@ struct ItemCardView: View {
             withAnimation(.easeOut(duration: Constants.hoverDuration)) { isHovering = hovering }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(DesignSystem.Card.accessibilityLabel(
-            name: item.name,
-            meta: meta,
-            rotation: ItemThumbnail.angle(of: item)
-        ))
+        .accessibilityLabel(
+            DesignSystem.Card.accessibilityLabel(
+                name: item.name,
+                meta: meta,
+                rotation: ItemThumbnail.angle(of: item)
+            )
+        )
         .accessibilityValue(rotationSummary ?? "")
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }

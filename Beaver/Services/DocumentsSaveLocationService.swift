@@ -66,8 +66,8 @@ struct DocumentsSaveLocationService: SaveLocationProviding {
         let isDirectory = (try? location.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
         let folder = isDirectory ? location : location.deletingLastPathComponent()
         guard folder.deletingLastPathComponent().standardizedFileURL.path == documents.standardizedFileURL.path,
-              let contents = try? FileManager.default.contentsOfDirectory(atPath: folder.path),
-              contents.isEmpty
+            let contents = try? FileManager.default.contentsOfDirectory(atPath: folder.path),
+            contents.isEmpty
         else { return }
         try? FileManager.default.removeItem(at: folder)
     }

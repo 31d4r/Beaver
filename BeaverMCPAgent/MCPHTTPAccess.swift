@@ -31,8 +31,9 @@ enum MCPHTTPAccess {
         let expected = Array(token.utf8)
         let supplied = Array(credentials[0].dropFirst(7).utf8)
         guard expected.count == 64,
-              expected.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
-              supplied.count == expected.count else { return .unauthorized }
+            expected.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }),
+            supplied.count == expected.count
+        else { return .unauthorized }
         let difference = zip(supplied, expected).reduce(UInt8(0)) { $0 | ($1.0 ^ $1.1) }
         return difference == 0 ? .allowed : .unauthorized
     }

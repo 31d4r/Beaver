@@ -26,7 +26,8 @@ public enum PerspectiveCorrector {
         // Core Image picks its own size; scale to the page's measured edges so the result
         // doesn't depend on that choice.
         let flat = corrected.extent
-        let scaled = corrected
+        let scaled =
+            corrected
             .transformed(by: CGAffineTransform(translationX: -flat.minX, y: -flat.minY))
             .transformed(by: CGAffineTransform(scaleX: size.width / flat.width, y: size.height / flat.height))
         return scaled.cropped(to: CGRect(origin: .zero, size: size))

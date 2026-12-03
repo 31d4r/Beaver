@@ -1,5 +1,6 @@
 import BeaverCore
 import Foundation
+
 @testable import Beaver
 
 /// Records export calls and returns a fixed alert. When `isGated` is true each
@@ -66,11 +67,14 @@ final class MockExportService: ExportServiceProtocol, @unchecked Sendable {
         await record(.splitSources(sources: sources, directory: directory))
     }
 
-    func exportPages(_ source: PageExportSource, as format: PageExportFormat, to destination: URL) async -> ExportAlert {
+    func exportPages(_ source: PageExportSource, as format: PageExportFormat, to destination: URL) async -> ExportAlert
+    {
         await record(.exportPages(source: source, format: format, destination: destination))
     }
 
-    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async -> ExportAlert {
+    func exportPageImages(_ sources: [PageExportSource], as format: PageExportFormat, into directory: URL) async
+        -> ExportAlert
+    {
         await record(.exportPageImages(sources: sources, format: format, directory: directory))
     }
 

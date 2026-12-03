@@ -16,8 +16,10 @@ struct ImageConversionTests {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("BeaverImage-\(UUID().uuidString)")
             .appendingPathExtension(for: type)
-        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
-        CGImageDestinationAddImage(destination, TestImages.solid(width: width, height: height), properties as CFDictionary)
+        let destination = try #require(
+            CGImageDestinationCreateWithURL(url as CFURL, type.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(
+            destination, TestImages.solid(width: width, height: height), properties as CFDictionary)
         #expect(CGImageDestinationFinalize(destination))
         return url
     }

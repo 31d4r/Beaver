@@ -1,4 +1,5 @@
 import Testing
+
 @testable import Beaver
 
 /// The iOS toolbar leaves the empty workspace to its four big buttons.
@@ -13,12 +14,14 @@ struct MobileToolbarLayoutTests {
 
     @Test func anEmptyWorkspaceShowsNoToolbarControls() {
         let layout = MobileToolbarLayout(makeReactor().state)
-        #expect(layout == MobileToolbarLayout(
-            showsMoreMenu: false,
-            showsSelect: false,
-            showsAddMenu: false,
-            showsActionsMenu: false
-        ))
+        #expect(
+            layout
+                == MobileToolbarLayout(
+                    showsMoreMenu: false,
+                    showsSelect: false,
+                    showsAddMenu: false,
+                    showsActionsMenu: false
+                ))
         #expect(!layout.showsBottomBar)
     }
 
@@ -26,12 +29,14 @@ struct MobileToolbarLayoutTests {
         let reactor = makeReactor()
         await reactor.action(.addFiles([TestFixtures.samplePDF]))
         let layout = MobileToolbarLayout(reactor.state)
-        #expect(layout == MobileToolbarLayout(
-            showsMoreMenu: true,
-            showsSelect: true,
-            showsAddMenu: true,
-            showsActionsMenu: true
-        ))
+        #expect(
+            layout
+                == MobileToolbarLayout(
+                    showsMoreMenu: true,
+                    showsSelect: true,
+                    showsAddMenu: true,
+                    showsActionsMenu: true
+                ))
         #expect(layout.showsBottomBar)
     }
 

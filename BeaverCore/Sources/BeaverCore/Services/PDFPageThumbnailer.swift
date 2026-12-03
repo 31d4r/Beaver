@@ -22,7 +22,7 @@ public actor PDFPageThumbnailer {
     public func thumbnail(at index: Int, maxPixelSize: Int) -> CGImage? {
         if let cached = cache[index] { return cached }
         guard let page = openDocument()?.page(at: index + 1),
-              let image = Self.render(page, maxPixelSize: maxPixelSize)
+            let image = Self.render(page, maxPixelSize: maxPixelSize)
         else { return nil }
         cache[index] = image
         return image
@@ -45,15 +45,17 @@ public actor PDFPageThumbnailer {
         let width = max(1, Int((shown.width * scale).rounded()))
         let height = max(1, Int((shown.height * scale).rounded()))
 
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
 
         context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))

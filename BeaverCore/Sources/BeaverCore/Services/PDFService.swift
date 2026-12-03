@@ -9,14 +9,14 @@ public protocol PDFServiceProtocol: Sendable {
     func splitPDF(urls: [URL], rotations: [PDFRotation]) -> PDFSplitResult
 }
 
-public extension PDFServiceProtocol {
+extension PDFServiceProtocol {
     /// Whole-file rotations only, in degrees, by URL.
-    func mergePDFs(urls: [URL], rotationAngles: [URL: Int]) -> PDFMergeResult {
+    public func mergePDFs(urls: [URL], rotationAngles: [URL: Int]) -> PDFMergeResult {
         mergePDFs(urls: urls, rotations: Self.fileRotations(urls: urls, rotationAngles))
     }
 
     /// Whole-file rotations only, in degrees, by URL.
-    func splitPDF(urls: [URL], rotationAngles: [URL: Int]) -> PDFSplitResult {
+    public func splitPDF(urls: [URL], rotationAngles: [URL: Int]) -> PDFSplitResult {
         splitPDF(urls: urls, rotations: Self.fileRotations(urls: urls, rotationAngles))
     }
 
@@ -75,7 +75,7 @@ public struct PDFService: PDFServiceProtocol {
     public func loadPDF(from url: URL) -> PDFDocument? {
         documentLoader(url)
     }
-    
+
     public func mergePDFs(urls: [URL], rotations: [PDFRotation]) -> PDFMergeResult {
         guard !urls.isEmpty else { return PDFMergeResult(document: nil, skippedURLs: []) }
 
@@ -91,13 +91,13 @@ public struct PDFService: PDFServiceProtocol {
 
             addPages(from: pdf, to: mergedPDF, withRotation: Self.rotation(at: index, in: rotations))
         }
-        
+
         return PDFMergeResult(
             document: mergedPDF.pageCount > 0 ? mergedPDF : nil,
             skippedURLs: skippedURLs
         )
     }
-    
+
     public func splitPDF(urls: [URL], rotations: [PDFRotation]) -> PDFSplitResult {
         var allSplitPages: [SplitPage] = []
         var skippedURLs: [URL] = []
@@ -111,16 +111,17 @@ public struct PDFService: PDFServiceProtocol {
 
             let splitDocuments = createSinglePagePDFs(from: pdf, withRotation: Self.rotation(at: index, in: rotations))
             for (index, document) in splitDocuments.enumerated() {
-                allSplitPages.append(SplitPage(
-                    document: document,
-                    fileName: SplitPage.fileName(sourceURL: url, pageNumber: index + 1)
-                ))
+                allSplitPages.append(
+                    SplitPage(
+                        document: document,
+                        fileName: SplitPage.fileName(sourceURL: url, pageNumber: index + 1)
+                    ))
             }
         }
 
         return PDFSplitResult(pages: allSplitPages, skippedURLs: skippedURLs)
     }
-    
+
     private static func rotation(at index: Int, in rotations: [PDFRotation]) -> PDFRotation {
         rotations.indices.contains(index) ? rotations[index] : .none
     }
@@ -156,4 +157,3 @@ public struct PDFService: PDFServiceProtocol {
         return page
     }
 }
-

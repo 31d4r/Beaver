@@ -1,6 +1,6 @@
+import AsyncReactor
 import BeaverCore
 import CoreGraphics
-import AsyncReactor
 import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
@@ -221,7 +221,8 @@ final class BeaverReactor: AsyncReactor {
         /// add their output themselves, and Split's folder of pages is never offered.
         var exportToAdd: URL? {
             guard canEdit, let alert = exportAlert, alert.isSuccess, let output = alert.output,
-                  !output.hasDirectoryPath, output.pathExtension.lowercased() == "pdf" else { return nil }
+                !output.hasDirectoryPath, output.pathExtension.lowercased() == "pdf"
+            else { return nil }
             let listed = Set(items.map { $0.url.standardizedFileURL })
             return listed.contains(output.standardizedFileURL) ? nil : output
         }
@@ -444,7 +445,8 @@ final class BeaverReactor: AsyncReactor {
     /// The focused file when it's selected, else the first selected one, else the first file.
     private func quickLookCandidate() -> WorkspaceItem? {
         if let focus = state.selection.focus, state.selection.contains(focus),
-           let item = state.items.first(where: { $0.id == focus }) {
+            let item = state.items.first(where: { $0.id == focus })
+        {
             return item
         }
         return state.selectedItems.first ?? state.items.first
@@ -465,7 +467,7 @@ final class BeaverReactor: AsyncReactor {
     private func updatePDF(_ id: UUID, edit: Edit, _ change: @escaping (inout PDFItem) -> Void) {
         recording(edit) { state in
             guard let index = state.items.firstIndex(where: { $0.id == id }),
-                  case .pdf(var pdf) = state.items[index]
+                case .pdf(var pdf) = state.items[index]
             else { return }
             change(&pdf)
             state.items[index] = .pdf(pdf)
@@ -476,7 +478,7 @@ final class BeaverReactor: AsyncReactor {
         _ step: (inout UndoHistory<[WorkspaceItem], Edit>, [WorkspaceItem]) -> [WorkspaceItem]?
     ) {
         guard state.activity == nil,
-              let target = step(&state.history, state.items)
+            let target = step(&state.history, state.items)
         else { return }
         state.items = target
         didChangeItems()
@@ -514,7 +516,9 @@ final class BeaverReactor: AsyncReactor {
         endAwaitingImportedFiles()
         if let closedAt = importerClosedAt {
             importerClosedAt = nil
-            Self.importLog.notice("File importer handed over \(urls.count, privacy: .public) files \(Self.milliseconds(since: closedAt), privacy: .public) ms after closing")
+            Self.importLog.notice(
+                "File importer handed over \(urls.count, privacy: .public) files \(Self.milliseconds(since: closedAt), privacy: .public) ms after closing"
+            )
         }
         guard let request = state.fileImport else { return }
         state.fileImport = nil
@@ -547,7 +551,9 @@ final class BeaverReactor: AsyncReactor {
         let loaded = await task.value
         importTask = nil
         state.activity = nil
-        Self.importLog.notice("Read \(candidates.count, privacy: .public) files in \(Self.milliseconds(since: readStart), privacy: .public) ms, cancelled: \(task.isCancelled, privacy: .public)")
+        Self.importLog.notice(
+            "Read \(candidates.count, privacy: .public) files in \(Self.milliseconds(since: readStart), privacy: .public) ms, cancelled: \(task.isCancelled, privacy: .public)"
+        )
 
         // Cancel adds nothing and says nothing; copies made only for this import go too.
         if task.isCancelled {
@@ -668,10 +674,11 @@ final class BeaverReactor: AsyncReactor {
 
         if let format = action.imageFormat {
             let pdfs = sources.pdfs
-            await exportPages(PageExportRequest(
-                sources: pdfs.map { PageExportSource(url: $0.url, rotation: $0.rotation) },
-                format: format
-            ))
+            await exportPages(
+                PageExportRequest(
+                    sources: pdfs.map { PageExportSource(url: $0.url, rotation: $0.rotation) },
+                    format: format
+                ))
             return
         }
 
@@ -680,10 +687,12 @@ final class BeaverReactor: AsyncReactor {
             return
         }
 
-        guard let saveURL = saveLocationProvider.saveLocation(
-            defaultName: action.defaultFileName,
-            prompt: action.savePrompt
-        ) else {
+        guard
+            let saveURL = saveLocationProvider.saveLocation(
+                defaultName: action.defaultFileName,
+                prompt: action.savePrompt
+            )
+        else {
             return
         }
 
@@ -747,7 +756,8 @@ final class BeaverReactor: AsyncReactor {
         }
 
         guard let first = readable.first else {
-            let message = firstError.map(DesignSystem.Alerts.pageExportFailed) ?? DesignSystem.Alerts.failedToSaveAnyImages
+            let message =
+                firstError.map(DesignSystem.Alerts.pageExportFailed) ?? DesignSystem.Alerts.failedToSaveAnyImages
             state.exportAlert = ExportAlert(
                 message: DesignSystem.Alerts.message(message, skipped: request.sources.count > 1 ? skippedURLs : []),
                 isSuccess: false
@@ -763,14 +773,18 @@ final class BeaverReactor: AsyncReactor {
         if format == .pdf || total == 1 {
             let source = first.source
             let pages = source.pages ?? Array(0..<first.count)
-            let fileName = format == .pdf
+            let fileName =
+                format == .pdf
                 ? PDFPageExporter.pdfFileName(sourceURL: source.url, pages: pages)
                 : PDFPageExporter.imageFileName(sourceURL: source.url, pageIndex: pages.first ?? 0, format: format)
-            guard let destination = saveLocationProvider.saveLocation(
-                defaultName: fileName,
-                prompt: format == .pdf ? DesignSystem.FileNames.savePagesPrompt : DesignSystem.FileNames.saveImagePrompt,
-                contentType: format.contentType
-            ) else { return }
+            guard
+                let destination = saveLocationProvider.saveLocation(
+                    defaultName: fileName,
+                    prompt: format == .pdf
+                        ? DesignSystem.FileNames.savePagesPrompt : DesignSystem.FileNames.saveImagePrompt,
+                    contentType: format.contentType
+                )
+            else { return }
 
             await runExport(format == .pdf ? .exportingPages : .exportingImages) {
                 await exportService.exportPages(source, as: format, to: destination).noting(skipped: skipped)
@@ -779,10 +793,12 @@ final class BeaverReactor: AsyncReactor {
             return
         }
 
-        guard let directory = saveLocationProvider.folderLocation(
-            defaultName: PDFPageExporter.imageFolderName(sourceURL: first.source.url),
-            prompt: DesignSystem.FileNames.saveImagesPrompt
-        ) else { return }
+        guard
+            let directory = saveLocationProvider.folderLocation(
+                defaultName: PDFPageExporter.imageFolderName(sourceURL: first.source.url),
+                prompt: DesignSystem.FileNames.saveImagesPrompt
+            )
+        else { return }
 
         let isScoped = directory.startAccessingSecurityScopedResource()
         defer {
@@ -827,9 +843,9 @@ final class BeaverReactor: AsyncReactor {
     }
 }
 
-private extension ExportAlert {
+extension ExportAlert {
     /// Adds the files that were left out before the export began to the message.
-    func noting(skipped urls: [URL]) -> ExportAlert {
+    fileprivate func noting(skipped urls: [URL]) -> ExportAlert {
         guard !urls.isEmpty, self != .cancelled else { return self }
         return ExportAlert(
             message: DesignSystem.Alerts.message(message, skipped: urls),

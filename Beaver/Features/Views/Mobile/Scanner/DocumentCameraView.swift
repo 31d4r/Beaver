@@ -45,7 +45,9 @@ struct DocumentCameraView: UIViewControllerRepresentable {
             parent.onCancel()
         }
 
-        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
+        func documentCameraViewController(
+            _ controller: VNDocumentCameraViewController, didFailWithError error: Error
+        ) {
             parent.onCancel()
         }
 

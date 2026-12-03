@@ -1,4 +1,5 @@
 import SwiftUI
+
 #if os(macOS)
 import AppKit
 #endif
@@ -45,13 +46,13 @@ struct ExportBanner: View {
                 AccessibilityNotification.Announcement(alert.message).post()
             }
             #if os(iOS)
-            .simultaneousGesture(TapGesture().onEnded { hasInteracted = true })
-            .task(id: autoDismissDelay) {
-                guard let autoDismissDelay else { return }
-                try? await Task.sleep(for: autoDismissDelay)
-                guard !Task.isCancelled else { return }
-                onDismiss()
-            }
+        .simultaneousGesture(TapGesture().onEnded { hasInteracted = true })
+        .task(id: autoDismissDelay) {
+            guard let autoDismissDelay else { return }
+            try? await Task.sleep(for: autoDismissDelay)
+            guard !Task.isCancelled else { return }
+            onDismiss()
+        }
             #endif
     }
 
@@ -134,7 +135,8 @@ struct ExportBanner: View {
         }
 
         #if os(iOS)
-        MobileExportActions(output: output, isFolder: isFolder, sharedFiles: alert.sharedFiles, fillsWidth: fillsWidth)
+        MobileExportActions(
+            output: output, isFolder: isFolder, sharedFiles: alert.sharedFiles, fillsWidth: fillsWidth)
         #else
         Button(DesignSystem.Export.showInFinder) {
             NSWorkspace.shared.activateFileViewerSelecting([output])

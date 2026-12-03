@@ -109,15 +109,17 @@ public struct PDFPageExporter: Sendable {
         let width = max(1, Int((shown.width * scale).rounded()))
         let height = max(1, Int((shown.height * scale).rounded()))
 
-        guard let context = CGContext(
-            data: nil,
-            width: width,
-            height: height,
-            bitsPerComponent: 8,
-            bytesPerRow: 0,
-            space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
-            bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-        ) else { return nil }
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+            )
+        else { return nil }
 
         context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
@@ -130,12 +132,14 @@ public struct PDFPageExporter: Sendable {
 
     static func encode(_ image: CGImage, as format: PageExportFormat, resolution: CGFloat) -> Data? {
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(
-            data as CFMutableData,
-            format.contentType.identifier as CFString,
-            1,
-            nil
-        ) else { return nil }
+        guard
+            let destination = CGImageDestinationCreateWithData(
+                data as CFMutableData,
+                format.contentType.identifier as CFString,
+                1,
+                nil
+            )
+        else { return nil }
 
         var properties: [CFString: Any] = [
             kCGImagePropertyDPIWidth: resolution,

@@ -72,9 +72,9 @@ public struct DocumentComposer: Sendable {
     }
 }
 
-public extension SplitPage {
+extension SplitPage {
     /// `<image name>.pdf`.
-    static func fileName(imageURL: URL) -> String {
+    public static func fileName(imageURL: URL) -> String {
         imageURL.deletingPathExtension().lastPathComponent + ".pdf"
     }
 }

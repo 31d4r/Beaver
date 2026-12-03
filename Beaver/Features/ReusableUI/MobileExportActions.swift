@@ -22,7 +22,8 @@ struct MobileExportActions: View {
             } label: {
                 label(DesignSystem.Mobile.showInFiles, systemImage: DesignSystem.Icons.showInFinder)
             }
-            .accessibilityHint(isFolder ? DesignSystem.Mobile.showInFilesHelp : DesignSystem.Mobile.showFileInFilesHelp)
+            .accessibilityHint(
+                isFolder ? DesignSystem.Mobile.showInFilesHelp : DesignSystem.Mobile.showFileInFilesHelp)
 
             if isFolder && sharedFiles.isEmpty {
                 button.buttonStyle(.borderedProminent)
@@ -35,7 +36,8 @@ struct MobileExportActions: View {
                 label(DesignSystem.Mobile.share, systemImage: DesignSystem.Icons.share)
             }
             .buttonStyle(.borderedProminent)
-            .accessibilityHint(isImage(output) ? DesignSystem.Mobile.shareImagesHelp : DesignSystem.Mobile.shareHelp)
+            .accessibilityHint(
+                isImage(output) ? DesignSystem.Mobile.shareImagesHelp : DesignSystem.Mobile.shareHelp)
         } else if !sharedFiles.isEmpty {
             ShareLink(items: sharedFiles) {
                 label(DesignSystem.Mobile.share, systemImage: DesignSystem.Icons.share)

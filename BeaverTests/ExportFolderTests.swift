@@ -35,7 +35,9 @@ struct ExportFolderTests {
         #expect(!name.contains(":"))
 
         let vienna = TimeZone(identifier: "Europe/Vienna")!
-        #expect(DocumentsSaveLocationService.exportFolderName(for: exportTime, timeZone: vienna) == "export-2026-11-13_23-50-12")
+        #expect(
+            DocumentsSaveLocationService.exportFolderName(for: exportTime, timeZone: vienna)
+                == "export-2026-11-13_23-50-12")
     }
 
     @Test func aPDFIsSavedInsideANewExportFolderUnderItsUsualName() throws {
@@ -43,7 +45,9 @@ struct ExportFolderTests {
 
         #expect(url.lastPathComponent == "Merged.pdf")
         #expect(url.deletingLastPathComponent().lastPathComponent == "export-2026-11-13_22-50-12")
-        #expect(url.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL == documents.standardizedFileURL)
+        #expect(
+            url.deletingLastPathComponent().deletingLastPathComponent().standardizedFileURL
+                == documents.standardizedFileURL)
         #expect(try contents(of: documents) == ["export-2026-11-13_22-50-12"])
     }
 
@@ -67,7 +71,8 @@ struct ExportFolderTests {
 
     @Test func eachExportGetsAFolderForItsOwnTime() throws {
         let earlier = try #require(makeService().folderLocation(defaultName: "a", prompt: ""))
-        let later = try #require(makeService(at: exportTime.addingTimeInterval(61)).folderLocation(defaultName: "a", prompt: ""))
+        let later = try #require(
+            makeService(at: exportTime.addingTimeInterval(61)).folderLocation(defaultName: "a", prompt: ""))
 
         #expect(earlier.lastPathComponent == "export-2026-11-13_22-50-12")
         #expect(later.lastPathComponent == "export-2026-11-13_22-51-13")
@@ -142,7 +147,10 @@ struct ExportFolderTests {
         #expect(output.standardizedFileURL.path == folder.standardizedFileURL.path)
         #expect(try contents(of: folder).allSatisfy { $0.hasSuffix(".png") })
         #expect(try !contents(of: folder).isEmpty)
-        #expect(alert.sharedFiles.allSatisfy { $0.deletingLastPathComponent().standardizedFileURL.path == folder.standardizedFileURL.path })
+        #expect(
+            alert.sharedFiles.allSatisfy {
+                $0.deletingLastPathComponent().standardizedFileURL.path == folder.standardizedFileURL.path
+            })
 
         let link = try #require(ExportBannerPolicy.filesAppURL(showing: output, isFolder: true))
         #expect(URL(filePath: link.path(percentEncoded: false)).lastPathComponent == "export-2026-11-13_22-50-12")
@@ -150,7 +158,8 @@ struct ExportFolderTests {
 
     @Test func cancelledExportLeavesNoFolderBehind() async {
         let export = MockExportService(result: .cancelled)
-        let reactor = BeaverReactor(saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
 
         await reactor.exportOneFile()
@@ -161,7 +170,8 @@ struct ExportFolderTests {
 
     @Test func cancelledPageImagesLeaveNoFolderBehind() async {
         let export = MockExportService(result: .cancelled)
-        let reactor = BeaverReactor(saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF]))
 
         await reactor.action(.perform(.exportJPEG))
@@ -172,7 +182,8 @@ struct ExportFolderTests {
 
     @Test func failedExportLeavesNoFolderBehind() async {
         let export = MockExportService(result: ExportAlert(message: "failed", isSuccess: false))
-        let reactor = BeaverReactor(saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
+        let reactor = BeaverReactor(
+            saveLocationProvider: makeService(), imageService: MockImageService(), exportService: export)
         await reactor.action(.addFiles([TestFixtures.samplePDF, TestFixtures.sample2PDF]))
 
         await reactor.exportOneFile()

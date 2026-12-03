@@ -17,7 +17,7 @@ public struct ScanImageProcessor: Sendable {
         // Software rendering would be slow; the GPU result is the same each time for one device.
         context = CIContext(options: [
             .workingColorSpace: CGColorSpace(name: CGColorSpace.sRGB) as Any,
-            .cacheIntermediates: false
+            .cacheIntermediates: false,
         ])
     }
 
@@ -189,7 +189,8 @@ public struct ScanImageProcessor: Sendable {
         let evened = clamped(divided(grey, by: background(of: grey, lighting: .close))).cropped(to: extent)
 
         let floor = CIFilter.colorClamp()
-        floor.inputImage = evened
+        floor.inputImage =
+            evened
             .clampedToExtent()
             .applyingGaussianBlur(sigma: longest * Constants.neighbourhood)
             .cropped(to: extent)

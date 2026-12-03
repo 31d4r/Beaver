@@ -48,7 +48,8 @@ public enum ScanPDFWriter {
 
     /// Paper-sized points with the image's proportions.
     public static func pageSize(for image: CGImage) -> CGSize {
-        let width = CGFloat(image.width), height = CGFloat(image.height)
+        let width = CGFloat(image.width)
+        let height = CGFloat(image.height)
         guard width > 0, height > 0 else { return .zero }
         let scale = pageLongSide / max(width, height)
         return CGSize(width: (width * scale).rounded(), height: (height * scale).rounded())
@@ -106,12 +107,16 @@ public enum ScanPDFWriter {
     /// The image compressed as JPEG, which PDF stores as is, keeping scans small.
     private static func jpeg(_ image: CGImage, quality: Double) -> CGImage? {
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(
-            data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil
-        ) else { return nil }
-        CGImageDestinationAddImage(destination, image, [
-            kCGImageDestinationLossyCompressionQuality: quality
-        ] as CFDictionary)
+        guard
+            let destination = CGImageDestinationCreateWithData(
+                data as CFMutableData, UTType.jpeg.identifier as CFString, 1, nil
+            )
+        else { return nil }
+        CGImageDestinationAddImage(
+            destination, image,
+            [
+                kCGImageDestinationLossyCompressionQuality: quality
+            ] as CFDictionary)
         guard
             CGImageDestinationFinalize(destination),
             let provider = CGDataProvider(data: data as CFData)
