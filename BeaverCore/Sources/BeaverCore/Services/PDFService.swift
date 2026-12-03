@@ -66,10 +66,14 @@ public struct SplitPage {
 }
 
 public struct PDFService: PDFServiceProtocol {
-    public init() {}
+    private let documentLoader: @Sendable (URL) -> PDFDocument?
+
+    public init(documentLoader: @escaping @Sendable (URL) -> PDFDocument? = { PDFDocument(url: $0) }) {
+        self.documentLoader = documentLoader
+    }
 
     public func loadPDF(from url: URL) -> PDFDocument? {
-        return PDFDocument(url: url)
+        documentLoader(url)
     }
     
     public func mergePDFs(urls: [URL], rotations: [PDFRotation]) -> PDFMergeResult {

@@ -1,16 +1,16 @@
 # Privacy Policy
 
-Last updated: November 6, 2026
+Last updated: December 2, 2026
 
 Beaver is a PDF app for iPhone, iPad, and Mac, made by Eldar Tutnjic. This policy explains how Beaver handles your information.
 
 ## We do not collect your data
 
-Beaver does not collect, sell, or share personal data. There is no account to create, no analytics, no advertising, and no tracking. We do not run servers that receive your documents, photos, or scans.
+The Beaver developer does not collect or sell personal data. There is no account to create, no analytics, no advertising, and no tracking. We do not run servers that receive your documents, photos, or scans.
 
 Apple’s App Privacy label for Beaver is “Data Not Collected.” That matches how the app works.
 
-## What stays on your device
+## Local processing
 
 Beaver works on your device. Files you open, photos you pick, and pages you scan are processed locally so you can:
 
@@ -20,7 +20,7 @@ Beaver works on your device. Files you open, photos you pick, and pages you scan
 - Export selected pages as a PDF, PNG, or JPEG
 - Recognize text with on-device OCR
 
-Nothing you scan or convert is uploaded by the app.
+Beaver processes documents locally and does not upload them to the developer. On macOS, the optional MCP server listens only on localhost. An authorized MCP client can request file information and document operations in directories you select. That client may handle or transmit returned data according to its own privacy policy.
 
 ## Permissions Beaver may use
 
@@ -28,13 +28,13 @@ Beaver only asks for access when you choose a feature that needs it:
 
 - **Camera.** Used to scan paper documents into PDFs. The app does not take photos in the background.
 - **Photos.** Used when you pick photos to convert or add to a document. Beaver can access only the items you select, not your whole library.
-- **Files.** Used when you open or save PDFs and images through the system file picker or share sheet.
+- **Files.** Used when you open or save PDFs and images through the system file picker or share sheet, or authorize directories for MCP on macOS.
 
 You can deny a permission in Settings. Features that need that permission will not work until you allow it.
 
 ## Preferences stored on your device
 
-Beaver may save settings on your device, such as options you choose in the app. These preferences never leave your device.
+Beaver may save settings on your device, such as options you choose in the app. Beaver does not send these preferences to the developer.
 
 ## Sharing and other apps
 

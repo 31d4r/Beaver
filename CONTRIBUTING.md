@@ -20,8 +20,8 @@ To run the app:
 2. Open `Beaver.xcodeproj` in Xcode
 3. Build and run the `Beaver` scheme
 
-Run the full test suite before opening a pull request. The command and testing conventions are in
-[docs/testing.md](docs/testing.md).
+Run the full test suite before opening a pull request. Use Product > Test in Xcode,
+or run the macOS and iOS commands in the README. New tests use Swift Testing.
 
 ## Commit Messages
 

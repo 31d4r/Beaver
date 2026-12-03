@@ -6,7 +6,7 @@
 
 Beaver is an open-source app for working with PDF files on Mac, iPhone and iPad. You can turn photos and scans into a PDF, split a PDF into separate documents, merge several PDFs into one, pull selected pages out as their own PDF, or save pages as PNG or JPEG images, which is useful when you only need one page, or a picture to send in Messages. On iPhone and iPad you can also scan paper with the camera.
 
-Perfect for privacy-conscious users -> All processing happens locally on your Mac, iPhone or iPad. Your documents never leave your device, making it ideal for sensitive documents like visa applications, legal papers, medical records, or any confidential information you need to convert or manage.
+Local processing -> Beaver processes documents on your Mac, iPhone, or iPad. External MCP clients may handle returned data according to their own privacy policies.
 
 ## Features
 
@@ -20,7 +20,7 @@ Perfect for privacy-conscious users -> All processing happens locally on your Ma
 - iPhone and iPad: scan paper with the document camera, or find and flatten the page in a photo
   you already took. Review each page with Original, Enhanced, Grayscale or Black & White, fix the
   corners, rotate, reorder, retake and rename before saving
-- 100% local processing -> Your files never leave your device
+- Local processing -> Beaver processes documents on your device
 
 ## Why choose Beaver
 
@@ -69,6 +69,30 @@ To run the project locally:
 The simulator has no camera, so Scan Document is dimmed there and says why; Scan from Photo works
 everywhere.
 
+## MCP integration
+
+MCP is available on macOS. In Beaver Settings, enable MCP and approve the background
+service in System Settings if prompted. Copy the client configuration and add it to a
+Streamable HTTP-compatible MCP client. The configuration contains a credential; treat it
+as a password. Rotate it in Settings to invalidate earlier copies.
+
+The service can run while Beaver is closed. Add or remove authorized directories in
+MCP Settings. Wait for the agent to verify each directory; remove and add it again
+if access becomes unavailable. The `list_authorized_directories` tool reports access
+status and directory identifiers. `list_files` and `get_pdf_info` inspect files;
+`merge_pdfs`, `split_pdf`, `extract_pages`, `rotate_pages`, `reorder_pages`,
+`images_to_pdf`, and `pdf_to_images` create new files. Paths must name direct children
+of an authorized directory; authorize subdirectories separately. Symbolic links and
+hard-linked inputs are rejected. Outputs must be explicit and must not already exist.
+Page numbers start at 1. Limits include 16 inputs, 200 pages,
+100 MiB per file, and 200 MiB of combined input or output. New PDFs assembled from
+pages may not preserve document-level metadata, forms, outlines, or signatures.
+Requests can time out after about 110 seconds. Each output is published only after it is
+complete. A multi-file operation may leave completed files if a later output fails.
+Output requires a filesystem that supports cloning from Beaver's temporary directory;
+other volumes may be unsupported. `beaver_status` checks the service. Disable MCP in
+Settings to stop the service.
+
 ## Testing
 
 Run the tests in Xcode with Product > Test (⌘U), or from the command line:
@@ -86,14 +110,15 @@ xcodebuild -project Beaver.xcodeproj -scheme Beaver \
   -derivedDataPath /tmp/beaver-ios-dd test CODE_SIGNING_ALLOWED=NO
 ```
 
-See [docs/testing.md](docs/testing.md) for details.
 
 ## Privacy
 
-Beaver has no network code, no analytics and no tracking. It only reads files you choose or drop
-onto it, and only writes where you tell it to save. On iPhone and iPad it uses the camera only while
-you scan, and the Photos picker gives it only the photos you pick. The app ships a privacy manifest
-declaring that no data is collected; its one listed API is UserDefaults, for the thumbnail size.
+Beaver has no analytics or tracking. The optional macOS MCP server listens exclusively on
+localhost. External MCP clients may handle returned data according to their own privacy policies.
+Beaver reads files you choose or drop onto it and writes where you tell it to save. On iPhone and
+iPad it uses the camera only while you scan, and the Photos picker gives it only the photos you pick.
+The app's privacy manifest declares no data collection and describes its use of
+UserDefaults and metadata for user-selected files.
 
 ## Screenshots
 

@@ -27,7 +27,11 @@ public struct PDFPageExporter: Sendable {
         public let pages: [(index: Int, page: PDFPage)]
     }
 
-    public init() {}
+    private let documentLoader: @Sendable (URL) -> PDFDocument?
+
+    public init(documentLoader: @escaping @Sendable (URL) -> PDFDocument? = { PDFDocument(url: $0) }) {
+        self.documentLoader = documentLoader
+    }
 
     // MARK: - Opening
 
@@ -56,7 +60,7 @@ public struct PDFPageExporter: Sendable {
     /// Fails for files that aren't PDFs, that need a password, or that have no pages. PDFs with
     /// only an owner password (printing or copying limits) open with an empty password.
     public func open(_ url: URL) throws(PageExportError) -> PDFDocument {
-        guard let document = PDFDocument(url: url) else { throw .unreadable(url) }
+        guard let document = documentLoader(url) else { throw .unreadable(url) }
         if document.isLocked && !document.unlock(withPassword: "") {
             throw .locked(url)
         }
