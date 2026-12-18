@@ -2,19 +2,23 @@
 import BeaverCore
 import ImageIO
 import SwiftUI
+import UIKit
 
-/// List of documents recently exported through Beaver, shown on the first screen when the
-/// workspace is empty. Tapping opens Quick Look; swiping left deletes with confirmation.
-/// PDF rows also offer Edit, which opens the same review used after scanning.
-struct MobileRecentExportsView: View {
+/// Saved PDFs and images in Beaver's folder, shown on the first screen when the workspace
+/// is empty. Tapping opens Quick Look; swiping left deletes or opens More, which lists Edit,
+/// Split, Merge and the other document actions.
+struct MobileLibraryView: View {
     let documents: [ExportedDocument]
     let onSelect: (ExportedDocument) -> Void
     let onRename: (ExportedDocument, String) -> Void
     let onEdit: (ExportedDocument) -> Void
     let onDelete: (ExportedDocument) -> Void
+    let onDocumentAction: (ExportedDocument, DocumentAction) -> Void
 
     @State private var documentPendingDeletion: ExportedDocument?
     @State private var documentPendingRename: ExportedDocument?
+    @State private var documentPendingActions: ExportedDocument?
+    @State private var documentPendingShare: ExportedDocument?
     @State private var renameText = ""
 
     private var isDeleteAlertPresented: Binding<Bool> {
@@ -28,6 +32,13 @@ struct MobileRecentExportsView: View {
         Binding(
             get: { documentPendingRename != nil },
             set: { if !$0 { documentPendingRename = nil } }
+        )
+    }
+
+    private var isActionsPresented: Binding<Bool> {
+        Binding(
+            get: { documentPendingActions != nil },
+            set: { if !$0 { documentPendingActions = nil } }
         )
     }
 
@@ -46,33 +57,29 @@ struct MobileRecentExportsView: View {
                     } label: {
                         Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
                     }
-                    if document.isPDF {
-                        Button {
-                            onEdit(document)
-                        } label: {
-                            Label(DesignSystem.Mobile.editExport, systemImage: "pencil")
-                        }
+                    Button {
+                        documentPendingActions = document
+                    } label: {
+                        Label(DesignSystem.Mobile.moreActions, systemImage: "ellipsis")
                     }
                 }
                 .contextMenu {
-                    ShareLink(item: document.url) {
-                        Label(DesignSystem.Mobile.share, systemImage: "square.and.arrow.up")
-                    }
-                    Button {
-                        renameText = document.url.deletingPathExtension().lastPathComponent
-                        documentPendingRename = document
-                    } label: {
-                        Label(DesignSystem.Mobile.renameExport, systemImage: "pencil")
-                    }
-                    Button(role: .destructive) {
-                        documentPendingDeletion = document
-                    } label: {
-                        Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
-                    }
+                    actionButtons(for: document)
                 }
             }
         }
         .listStyle(.insetGrouped)
+        .confirmationDialog(
+            documentPendingActions?.name ?? "",
+            isPresented: isActionsPresented,
+            titleVisibility: .visible,
+            presenting: documentPendingActions
+        ) { document in
+            actionButtons(for: document)
+        }
+        .sheet(item: $documentPendingShare) { document in
+            ActivityShareSheet(url: document.url)
+        }
         .alert(
             DesignSystem.Mobile.renameExportTitle,
             isPresented: isRenameAlertPresented,
@@ -104,6 +111,58 @@ struct MobileRecentExportsView: View {
             Text(DesignSystem.Mobile.deleteExportMessage(document.name))
         }
     }
+
+    @ViewBuilder
+    private func actionButtons(for document: ExportedDocument) -> some View {
+        if document.isPDF {
+            Button {
+                onEdit(document)
+            } label: {
+                Label(DesignSystem.Mobile.editExport, systemImage: "pencil")
+            }
+            documentActionButton(.split, for: document)
+            documentActionButton(.merge, for: document)
+            documentActionButton(.exportPNG, for: document)
+            documentActionButton(.exportJPEG, for: document)
+        } else {
+            documentActionButton(.convert, for: document)
+            documentActionButton(.combine, for: document)
+        }
+        Button {
+            documentPendingShare = document
+        } label: {
+            Label(DesignSystem.Mobile.share, systemImage: "square.and.arrow.up")
+        }
+        Button {
+            renameText = document.url.deletingPathExtension().lastPathComponent
+            documentPendingRename = document
+        } label: {
+            Label(DesignSystem.Mobile.renameExport, systemImage: "pencil")
+        }
+        Button(role: .destructive) {
+            documentPendingDeletion = document
+        } label: {
+            Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
+        }
+    }
+
+    private func documentActionButton(_ action: DocumentAction, for document: ExportedDocument) -> some View {
+        Button {
+            onDocumentAction(document, action)
+        } label: {
+            Label(DesignSystem.Actions.title(action), systemImage: DesignSystem.Actions.icon(action))
+        }
+    }
+}
+
+private struct ActivityShareSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
 private struct ExportedDocumentRow: View {
