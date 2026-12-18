@@ -1,9 +1,9 @@
 /// Which browsing controls the iOS toolbar shows. Kept out of the view, and built on macOS too,
 /// so the tests cover it.
 ///
-/// An empty workspace already offers Scan, Photos and Files as large buttons, so the toolbar
-/// doesn't repeat them with an Add menu, and has nothing to select or act on. The more menu
-/// appears there only when Undo or Redo would do something, such as right after Remove All.
+/// An empty workspace points at the Add menu in the bottom bar. Select and Actions stay
+/// hidden until there are documents. The more menu appears when Undo or Redo would do
+/// something, such as right after Remove All.
 struct MobileToolbarLayout: Equatable {
     var showsMoreMenu: Bool
     var showsSelect: Bool
@@ -24,7 +24,7 @@ struct MobileToolbarLayout: Equatable {
         self.init(
             showsMoreMenu: hasItems || state.canUndo || state.canRedo,
             showsSelect: hasItems,
-            showsAddMenu: hasItems,
+            showsAddMenu: true,
             showsActionsMenu: hasItems
         )
     }

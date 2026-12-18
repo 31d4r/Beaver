@@ -13889,133 +13889,67 @@
       }
     },
     "mobile.empty.message" : {
-      "comment" : "iOS empty state message",
+      "comment" : "iOS empty state message pointing at the Add button",
       "extractionState" : "manual",
       "localizations" : {
         "bs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skeniraj papir ili dodaj PDF-ove i fotografije, zatim ih spoji, podijeli na stranice ili pretvori u jedan PDF. Originali se nikad ne mijenjaju."
+            "value" : "Dodirni dugme plus dolje lijevo ako želiš skenirati dokument, odabrati fotografije ili pregledati datoteke."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scanne Papier oder füge PDFs und Fotos hinzu, führe sie zusammen, teile sie in Seiten oder wandle sie in ein PDF um. Deine Originale bleiben unverändert."
+            "value" : "Tippe unten links auf die Plus-Taste, wenn du ein Dokument scannen, Fotos auswählen oder Dateien durchsuchen möchtest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan paper or add PDFs and photos, then merge them, split them into pages or turn them into one PDF. Your originals are never changed."
+            "value" : "Tap the plus button at the bottom left if you want to scan a document, choose photos, or browse files."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escanea papel o añade PDF y fotos; luego combínalos, sepáralos en páginas o conviértelos en un PDF. Tus originales nunca se modifican."
+            "value" : "Toca el botón más abajo a la izquierda si quieres escanear un documento, elegir fotos o explorar archivos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Numérise du papier ou ajoute des PDF et photos, puis fusionne, découpe en pages ou transforme en un PDF. Tes originaux ne sont jamais modifiés."
+            "value" : "Touche le bouton plus en bas à gauche si tu veux numériser un document, choisir des photos ou parcourir des fichiers."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skeniraj papir ili dodaj PDF-ove i fotografije, zatim ih spoji, podijeli na stranice ili pretvori u jedan PDF. Originali se nikad ne mijenjaju."
+            "value" : "Dodirni gumb plus dolje lijevo ako želiš skenirati dokument, odabrati fotografije ili pregledati datoteke."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digitalize papel ou adicione PDFs e fotos; depois mescle, divida em páginas ou transforme em um PDF. Seus originais nunca são alterados."
+            "value" : "Toque no botão de mais no canto inferior esquerdo se quiser digitalizar um documento, escolher fotos ou procurar arquivos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отсканируй бумагу или добавь PDF и фото, затем объедини, раздели на страницы или сделай один PDF. Исходные файлы не изменяются."
+            "value" : "Нажми кнопку плюс внизу слева, если хочешь отсканировать документ, выбрать фото или открыть файлы."
           }
         },
         "sr-Latn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skeniraj papir ili dodaj PDF-ove i fotografije, zatim ih spoji, podeli na stranice ili pretvori u jedan PDF. Originali se nikad ne menjaju."
+            "value" : "Dodirni dugme plus dole levo ako želiš da skeniraš dokument, izabereš fotografije ili pregledaš datoteke."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "扫描纸张或添加 PDF 和照片，然后合并、拆分为页面或转为一个 PDF。原始文件绝不会被更改。"
-          }
-        }
-      }
-    },
-    "mobile.empty.title" : {
-      "comment" : "iOS empty state title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "bs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj prvi dokument"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstes Dokument hinzufügen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Your First Document"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade tu primer documento"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute ton premier document"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj prvi dokument"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adicione seu primeiro documento"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Добавь первый документ"
-          }
-        },
-        "sr-Latn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dodaj prvi dokument"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "添加你的第一个文稿"
+            "value" : "轻点左下角的加号按钮即可扫描文稿、选择照片或浏览文件。"
           }
         }
       }

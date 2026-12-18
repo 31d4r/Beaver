@@ -143,7 +143,6 @@ final class AccessibilityAuditUITests: XCTestCase {
         let systemChrome: Set<String> = [
             "Scan Document", "Scan from Photo", "Choose Photos", "Browse Files",
             "Select All", "Done", "Rotate All Pages", "Cancel", "Save",
-            "Add Your First Document",
         ]
         if description.hasPrefix("Contrast") || description.hasPrefix("Text clipped") {
             if systemChrome.contains(label) { return true }
