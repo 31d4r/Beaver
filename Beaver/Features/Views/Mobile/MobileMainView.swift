@@ -11,6 +11,7 @@ import SwiftUI
 struct MobileMainView: View {
     @EnvironmentObject private var reactor: BeaverReactor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
     @State private var isSelecting = false
     @State private var isDropTargeted = false
     @State private var isPhotoPickerPresented = false
@@ -20,6 +21,9 @@ struct MobileMainView: View {
     @State private var isScanPhotoPickerPresented = false
     @State private var scanPhotoSelection: [PhotosPickerItem] = []
     @State private var isCameraDeniedPresented = false
+    @State private var exportedDocuments: [ExportedDocument] = []
+
+    private let exportedDocumentStore = ExportedDocumentStore()
 
     @ActionBinding(
         BeaverReactor.self,
@@ -105,7 +109,7 @@ struct MobileMainView: View {
         } message: {
             Text(DesignSystem.Scan.cameraDeniedMessage)
         }
-        .quickLookPreview($quickLookURL, in: state.items.map(\.url))
+        .quickLookPreview($quickLookURL, in: quickLookURLs)
         .sheet(isPresented: $isPagesPresented, onDismiss: { reactor.send(.didDismissPages) }) {
             if let pdf = state.pagesPDF {
                 PDFPagesView(pdf: pdf)
@@ -139,9 +143,23 @@ struct MobileMainView: View {
             if !urls.isEmpty {
                 scanRequest = ScanRequest(source: .fixture(urls))
             }
+            reloadExportedDocuments()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                reloadExportedDocuments()
+            }
         }
         .onChange(of: state.isEmpty) { _, isEmpty in
-            if isEmpty { isSelecting = false }
+            if isEmpty {
+                isSelecting = false
+                reloadExportedDocuments()
+            }
+        }
+        .onChange(of: state.exportAlert) { _, alert in
+            if alert?.isSuccess == true {
+                reloadExportedDocuments()
+            }
         }
         .onChange(of: isSelecting) { _, selecting in
             if !selecting { reactor.action(.deselectAll) }
@@ -153,9 +171,14 @@ struct MobileMainView: View {
     }
 
     private var title: String {
-        guard isSelecting else { return DesignSystem.Workspace.title }
-        let count = state.selection.count
-        return count == 0 ? DesignSystem.Mobile.selectItems : DesignSystem.Mobile.selectedTitle(count)
+        if isSelecting {
+            let count = state.selection.count
+            return count == 0 ? DesignSystem.Mobile.selectItems : DesignSystem.Mobile.selectedTitle(count)
+        }
+        if state.isEmpty && !exportedDocuments.isEmpty {
+            return DesignSystem.Mobile.recentExportsTitle
+        }
+        return DesignSystem.Workspace.title
     }
 
     /// iPad takes PDFs and images dragged in from Files or another app.
@@ -175,7 +198,7 @@ struct MobileMainView: View {
                 preferredItemEncoding: .current
             )
             .overlay {
-                if isDropTargeted && !state.isEmpty {
+                if isDropTargeted && (!state.isEmpty || !exportedDocuments.isEmpty) {
                     DropHighlight()
                 }
             }
@@ -184,9 +207,54 @@ struct MobileMainView: View {
     @ViewBuilder
     private var content: some View {
         if state.isEmpty {
-            MobileEmptyStateView(isTargeted: isDropTargeted)
+            if exportedDocuments.isEmpty {
+                MobileEmptyStateView(isTargeted: isDropTargeted)
+            } else {
+                MobileRecentExportsView(
+                    documents: exportedDocuments,
+                    onSelect: { document in
+                        quickLookURL = document.url
+                    },
+                    onRename: renameExportedDocument,
+                    onDelete: deleteExportedDocument
+                )
+            }
         } else {
             MobileWorkspaceGrid(isSelecting: isSelecting)
+        }
+    }
+
+    private var quickLookURLs: [URL] {
+        state.isEmpty ? exportedDocuments.map(\.url) : state.items.map(\.url)
+    }
+
+    private func reloadExportedDocuments() {
+        exportedDocuments = exportedDocumentStore.loadDocuments()
+    }
+
+    private func renameExportedDocument(_ document: ExportedDocument, to newName: String) {
+        do {
+            let renamed = try exportedDocumentStore.rename(document, to: newName)
+            if let index = exportedDocuments.firstIndex(where: { $0.id == document.id }) {
+                exportedDocuments[index] = renamed
+            }
+            if quickLookURL == document.url {
+                quickLookURL = renamed.url
+            }
+        } catch {
+            reactor.send(.showAlert(message: error.localizedDescription, success: false))
+        }
+    }
+
+    private func deleteExportedDocument(_ document: ExportedDocument) {
+        do {
+            try exportedDocumentStore.delete(document)
+            exportedDocuments.removeAll { $0.id == document.id }
+            if quickLookURL == document.url {
+                quickLookURL = nil
+            }
+        } catch {
+            reactor.send(.showAlert(message: error.localizedDescription, success: false))
         }
     }
 
