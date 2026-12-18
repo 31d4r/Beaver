@@ -65,17 +65,12 @@ extension DesignSystem {
                 comment: "iOS: accessibility hint for the Actions menu")
         }
 
-        static var emptyTitle: String {
-            String(
-                localized: "mobile.empty.title", defaultValue: "Add Your First Document",
-                comment: "iOS empty state title")
-        }
         static var emptyMessage: String {
             String(
                 localized: "mobile.empty.message",
                 defaultValue:
-                    "Scan paper or add PDFs and photos, then merge them, split them into pages or turn them into one PDF. Your originals are never changed.",
-                comment: "iOS empty state message"
+                    "Tap the plus button at the bottom left if you want to scan a document, choose photos, or browse files.",
+                comment: "iOS empty state message pointing at the Add button"
             )
         }
 

@@ -184,13 +184,7 @@ struct MobileMainView: View {
     @ViewBuilder
     private var content: some View {
         if state.isEmpty {
-            MobileEmptyStateView(
-                isTargeted: isDropTargeted,
-                onAddPhotos: { isPhotoPickerPresented = true },
-                onAddFiles: { reactor.send(.chooseFiles) },
-                onScan: startScan,
-                onScanFromPhoto: { isScanPhotoPickerPresented = true }
-            )
+            MobileEmptyStateView(isTargeted: isDropTargeted)
         } else {
             MobileWorkspaceGrid(isSelecting: isSelecting)
         }

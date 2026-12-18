@@ -2,7 +2,7 @@ import Testing
 
 @testable import Beaver
 
-/// The iOS toolbar leaves the empty workspace to its four big buttons.
+/// The iOS toolbar keeps Add on an empty workspace and hides Select and Actions.
 @MainActor
 struct MobileToolbarLayoutTests {
     private func makeReactor() -> BeaverReactor {
@@ -12,17 +12,17 @@ struct MobileToolbarLayoutTests {
         )
     }
 
-    @Test func anEmptyWorkspaceShowsNoToolbarControls() {
+    @Test func anEmptyWorkspaceShowsTheAddMenu() {
         let layout = MobileToolbarLayout(makeReactor().state)
         #expect(
             layout
                 == MobileToolbarLayout(
                     showsMoreMenu: false,
                     showsSelect: false,
-                    showsAddMenu: false,
+                    showsAddMenu: true,
                     showsActionsMenu: false
                 ))
-        #expect(!layout.showsBottomBar)
+        #expect(layout.showsBottomBar)
     }
 
     @Test func filesBringBackAddSelectMoreAndActions() async {
@@ -40,8 +40,7 @@ struct MobileToolbarLayoutTests {
         #expect(layout.showsBottomBar)
     }
 
-    /// Emptied by Remove All, the more menu stays for Undo, but there is still nothing to add
-    /// from the toolbar or to select.
+    /// Emptied by Remove All, the more menu stays for Undo, and Add stays so files can come back.
     @Test func moreStaysForUndoAfterRemovingEverything() async {
         let reactor = makeReactor()
         await reactor.action(.addFiles([TestFixtures.samplePDF]))
@@ -51,7 +50,8 @@ struct MobileToolbarLayoutTests {
 
         let layout = MobileToolbarLayout(reactor.state)
         #expect(layout.showsMoreMenu)
-        #expect(!layout.showsSelect && !layout.showsAddMenu && !layout.showsBottomBar)
+        #expect(layout.showsAddMenu && layout.showsBottomBar)
+        #expect(!layout.showsSelect && !layout.showsActionsMenu)
 
         reactor.action(.undo)
         #expect(MobileToolbarLayout(reactor.state).showsAddMenu)
@@ -64,6 +64,8 @@ struct MobileToolbarLayoutTests {
         _ = state.history.undo(current: [])
         #expect(state.isEmpty && !state.canUndo && state.canRedo)
         #expect(MobileToolbarLayout(state).showsMoreMenu)
-        #expect(!MobileToolbarLayout(state).showsAddMenu)
+        #expect(MobileToolbarLayout(state).showsAddMenu)
+        #expect(MobileToolbarLayout(state).showsBottomBar)
+        #expect(!MobileToolbarLayout(state).showsSelect && !MobileToolbarLayout(state).showsActionsMenu)
     }
 }
