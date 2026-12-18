@@ -41,6 +41,8 @@ final class BeaverReactor: AsyncReactor {
         )
         /// Reads text from an image (or the first page of a PDF) for Copy / Recognized Text.
         case recognizeText(id: UUID)
+        /// Writes the pending Convert after the Save popup picks a compression mode.
+        case confirmCompression(CompressionMode)
     }
 
     enum SyncAction {
@@ -89,12 +91,22 @@ final class BeaverReactor: AsyncReactor {
         case undo
         case redo
         case dismissRecognizedText
+        /// Closes the Convert compression popup and leaves the list unchanged.
+        case cancelCompression
+        /// Records the popup choice and closes it, before the save panel opens.
+        case acceptCompression(CompressionMode)
     }
 
     /// Pages to save from one or more PDFs, and what to save them as.
     struct PageExportRequest: Equatable, Sendable {
         let sources: [PageExportSource]
         let format: PageExportFormat
+    }
+
+    /// Convert is waiting for a compression choice. `ids` is the same set `perform` received.
+    struct CompressionPrompt: Equatable, Sendable {
+        let ids: Set<UUID>?
+        var selected: CompressionMode
     }
 
     /// The modifier keys held during a click.
@@ -190,7 +202,15 @@ final class BeaverReactor: AsyncReactor {
             pagesPDFID.flatMap { id in pdfs.first { $0.id == id } }
         }
 
-        var isIdle: Bool { activity == nil && !isConfirmingRemoveAll }
+        /// Convert is waiting for Lossless, Smart, or Maximum.
+        var compressionPrompt: CompressionPrompt?
+        /// Convert choice accepted in the popup; the save panel runs next.
+        var acceptedCompression: CompressionPrompt?
+
+        var isIdle: Bool {
+            activity == nil && !isConfirmingRemoveAll && compressionPrompt == nil
+                && acceptedCompression == nil
+        }
 
         /// Whether the list can be changed from the main window right now.
         var canEdit: Bool { isIdle && pagesPDFID == nil }
@@ -315,6 +335,8 @@ final class BeaverReactor: AsyncReactor {
             )
         case .recognizeText(let id):
             await recognizeText(id: id)
+        case .confirmCompression(let mode):
+            await confirmCompression(mode)
         }
     }
 
@@ -405,6 +427,15 @@ final class BeaverReactor: AsyncReactor {
             stepHistory { history, current in history.redo(current: current) }
         case .dismissRecognizedText:
             state.recognizedText = nil
+        case .cancelCompression:
+            state.compressionPrompt = nil
+            state.acceptedCompression = nil
+        case .acceptCompression(let mode):
+            guard var prompt = state.compressionPrompt else { return }
+            prompt.selected = mode
+            CompressionPreference.mode = mode
+            state.acceptedCompression = prompt
+            state.compressionPrompt = nil
         }
     }
 
@@ -669,6 +700,24 @@ final class BeaverReactor: AsyncReactor {
     }
 
     private func perform(_ action: DocumentAction, ids: Set<UUID>?) async {
+        guard state.availability(of: action, ids: ids).isAvailable else { return }
+        if action == .convert {
+            state.compressionPrompt = CompressionPrompt(ids: ids, selected: CompressionPreference.mode)
+            return
+        }
+        await export(action, ids: ids)
+    }
+
+    private func confirmCompression(_ mode: CompressionMode) async {
+        if state.acceptedCompression == nil {
+            action(.acceptCompression(mode))
+        }
+        guard let prompt = state.acceptedCompression else { return }
+        state.acceptedCompression = nil
+        await export(.convert, ids: prompt.ids)
+    }
+
+    private func export(_ action: DocumentAction, ids: Set<UUID>?) async {
         guard state.availability(of: action, ids: ids).isAvailable else { return }
         let sources = action.sources(from: state.targets(for: ids))
 

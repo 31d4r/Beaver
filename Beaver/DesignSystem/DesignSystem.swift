@@ -534,6 +534,26 @@ enum DesignSystem {
                 localized: "menu.compression.help",
                 defaultValue: "How small exported images and scan PDFs may become.")
         }
+        static var compressionSaveTitle: String {
+            String(localized: "compression.save.title", defaultValue: "Compression")
+        }
+        static var compressionSaveMessage: String {
+            String(
+                localized: "compression.save.message",
+                defaultValue:
+                    "Lossless is faster. Smart Compression takes a bit longer and makes a smaller file."
+            )
+        }
+        static var compressionSaveConfirm: String {
+            String(localized: "compression.save.confirm", defaultValue: "Save")
+        }
+        static func compressionModeName(_ mode: CompressionMode) -> String {
+            switch mode {
+            case .lossless: return compressionLossless
+            case .adaptive: return compressionAdaptive
+            case .maximum: return compressionMaximum
+            }
+        }
     }
 
     /// Tooltips. Each names the action, using the same words as its accessibility label, and

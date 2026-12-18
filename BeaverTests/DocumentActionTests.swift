@@ -164,6 +164,7 @@ struct DocumentActionTests {
         let ids = reactor.state.items.map(\.id)
 
         await reactor.action(.perform(.convert, ids: [ids[3]]))
+        await reactor.action(.confirmCompression(CompressionPreference.mode))
 
         #expect(export.calls == [.convert(urls: [secondPNG], rotations: [.zero], destination: destination)])
         #expect(panels.requestedNames == [DesignSystem.FileNames.convertedImagesPDF])

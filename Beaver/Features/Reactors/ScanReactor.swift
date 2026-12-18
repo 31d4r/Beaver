@@ -18,8 +18,10 @@ final class ScanReactor: AsyncReactor {
         case addPhotos([URL])
         /// Pages already in a PDF, drawn as they appear so they can be reviewed again.
         case loadPDF(URL)
-        /// Writes the PDF; `state.savedURL` says where.
+        /// Asks for a compression mode before writing the PDF.
         case save
+        /// Writes the PDF with `mode`; `state.savedURL` says where.
+        case confirmSave(CompressionMode)
     }
 
     enum SyncAction {
@@ -44,6 +46,10 @@ final class ScanReactor: AsyncReactor {
         case didDismissError
         /// Stops a running save. The partly written PDF is removed and no error is shown.
         case cancelSave
+        /// Closes the compression popup and leaves the pages unchanged.
+        case cancelCompressionChoice
+        /// Records the popup choice and closes it, before the PDF is written.
+        case acceptCompression(CompressionMode)
     }
 
     /// Writes reviewed pages as one PDF at a URL, with or without a searchable text layer.
@@ -65,10 +71,17 @@ final class ScanReactor: AsyncReactor {
         var savedURL: URL?
         /// When true, Vision adds a searchable text layer while saving.
         var makeTextSearchable: Bool = true
+        /// Save is waiting for Lossless, Smart, or Maximum.
+        var isChoosingCompression: Bool = false
+        var compressionChoice: CompressionMode = .adaptive
+        /// Compression accepted in the popup; writing starts next.
+        var acceptedCompression: CompressionMode?
 
         var currentIndex: Int? { pages.firstIndex { $0.id == currentPageID } }
         var currentPage: ScanPage? { currentIndex.map { pages[$0] } }
-        var canEdit: Bool { activity == nil && savedURL == nil }
+        var canEdit: Bool {
+            activity == nil && savedURL == nil && !isChoosingCompression && acceptedCompression == nil
+        }
         var canSave: Bool { canEdit && !pages.isEmpty }
         /// Pages that haven't been saved yet are only thrown away after asking.
         var needsDiscardConfirmation: Bool { !pages.isEmpty && savedURL == nil }
@@ -109,7 +122,11 @@ final class ScanReactor: AsyncReactor {
         self.saveLocationProvider = saveLocationProvider
         self.overwriteURL = overwriteURL
         self.defaultName = ScanFileName.make(prefix: DesignSystem.Scan.namePrefix, date: date)
-        self.state = State(name: defaultName, makeTextSearchable: TextSearchablePreference.isEnabled)
+        self.state = State(
+            name: defaultName,
+            makeTextSearchable: TextSearchablePreference.isEnabled,
+            compressionChoice: CompressionPreference.mode
+        )
     }
 
     func action(_ action: Action) async {
@@ -123,7 +140,9 @@ final class ScanReactor: AsyncReactor {
         case .retake(let id, let image):
             await retake(id, with: image)
         case .save:
-            await save()
+            requestSave()
+        case .confirmSave(let mode):
+            await confirmSave(mode)
         }
     }
 
@@ -170,6 +189,15 @@ final class ScanReactor: AsyncReactor {
             state.errorMessage = nil
         case .cancelSave:
             saveTask?.cancel()
+        case .cancelCompressionChoice:
+            state.isChoosingCompression = false
+            state.acceptedCompression = nil
+        case .acceptCompression(let mode):
+            guard state.isChoosingCompression else { return }
+            CompressionPreference.mode = mode
+            state.compressionChoice = mode
+            state.acceptedCompression = mode
+            state.isChoosingCompression = false
         }
     }
 
@@ -289,8 +317,23 @@ final class ScanReactor: AsyncReactor {
 
     // MARK: - Saving
 
-    private func save() async {
+    private func requestSave() {
         guard state.canSave else { return }
+        state.compressionChoice = CompressionPreference.mode
+        state.isChoosingCompression = true
+    }
+
+    private func confirmSave(_ mode: CompressionMode) async {
+        if state.acceptedCompression == nil {
+            action(.acceptCompression(mode))
+        }
+        guard state.acceptedCompression != nil else { return }
+        state.acceptedCompression = nil
+        await save()
+    }
+
+    private func save() async {
+        guard state.activity == nil, state.savedURL == nil, !state.pages.isEmpty else { return }
         let name = ScanFileName.sanitized(state.name) ?? defaultName
         guard let destination = saveDestination(named: name) else {
             state.errorMessage = DesignSystem.Scan.saveFailed

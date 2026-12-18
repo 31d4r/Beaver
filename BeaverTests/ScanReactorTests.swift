@@ -26,6 +26,11 @@ struct ScanReactorTests {
         (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
     }
 
+    private func save(_ reactor: ScanReactor) async {
+        await reactor.action(.save)
+        await reactor.action(.confirmSave(CompressionPreference.mode))
+    }
+
     @Test func capturesBecomeEnhancedPagesInOrder() async {
         let reactor = makeReactor()
         await reactor.action(.addCaptures([page(), page(), page()]))
@@ -68,7 +73,7 @@ struct ScanReactorTests {
         await reactor.action(.addCaptures([page()]))
         #expect(reactor.state.needsDiscardConfirmation)
 
-        await reactor.action(.save)
+        await save(reactor)
         #expect(reactor.state.savedURL != nil)
         #expect(!reactor.state.needsDiscardConfirmation)
     }
@@ -186,7 +191,7 @@ struct ScanReactorTests {
         await reactor.action(.addCaptures([page(), page()]))
         reactor.action(.rename("Receipts"))
 
-        await reactor.action(.save)
+        await save(reactor)
         let url = try #require(reactor.state.savedURL)
         #expect(saveLocation.requestedNames == ["Receipts.pdf"])
         #expect(CGPDFDocument(url as CFURL)?.numberOfPages == 2)
@@ -212,7 +217,8 @@ struct ScanReactorTests {
         )
         await reactor.action(.addCaptures([page(), page()]))
 
-        let running = Task { await reactor.action(.save) }
+        await reactor.action(.save)
+        let running = Task { await reactor.action(.confirmSave(CompressionPreference.mode)) }
         while reactor.state.activity != .saving {
             await Task.yield()
         }
@@ -244,7 +250,7 @@ struct ScanReactorTests {
         let reactor = makeReactor()
         await reactor.action(.addCaptures([page()]))
 
-        await reactor.action(.save)
+        await save(reactor)
         #expect(reactor.state.savedURL == nil)
         #expect(reactor.state.errorMessage == DesignSystem.Scan.saveFailed)
         #expect(reactor.state.pages.count == 1)
@@ -301,7 +307,7 @@ struct ScanReactorTests {
         await reactor.action(.loadPDF(pdf))
         reactor.action(.setFilter(.blackAndWhite))
 
-        await reactor.action(.save)
+        await save(reactor)
 
         #expect(reactor.state.savedURL == pdf)
         #expect(saveLocation.requestedNames.isEmpty)
@@ -327,7 +333,7 @@ struct ScanReactorTests {
         await reactor.action(.loadPDF(pdf))
         reactor.action(.rename("Receipts"))
 
-        await reactor.action(.save)
+        await save(reactor)
 
         #expect(reactor.state.savedURL == renamed)
         #expect(FileManager.default.fileExists(atPath: renamed.path))
@@ -353,7 +359,7 @@ struct ScanReactorTests {
         )
         await reactor.action(.loadPDF(pdf))
 
-        await reactor.action(.save)
+        await save(reactor)
 
         #expect(reactor.state.savedURL == nil)
         #expect(reactor.state.errorMessage == DesignSystem.Scan.saveFailed)

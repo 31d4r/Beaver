@@ -10,7 +10,13 @@ public enum SSIMCalculator {
     public static let dynamicRange = 255.0
 
     public static func score(reference: CGImage, distorted: CGImage) -> Double? {
-        guard let a = LumaImage.make(from: reference), let b = LumaImage.make(from: distorted) else { return nil }
+        score(reference: reference, distorted: distorted, maxSide: nil)
+    }
+
+    public static func score(reference: CGImage, distorted: CGImage, maxSide: Int?) -> Double? {
+        guard let a = LumaImage.make(from: reference, maxSide: maxSide),
+            let b = LumaImage.make(from: distorted, maxSide: maxSide)
+        else { return nil }
         return score(reference: a, distorted: b)
     }
 
@@ -76,7 +82,26 @@ public enum SSIMCalculator {
         distorted: CGImage,
         regions: [CGRect]
     ) -> Double? {
-        guard let a = LumaImage.make(from: reference), let b = LumaImage.make(from: distorted) else { return nil }
+        regionalScore(reference: reference, distorted: distorted, regions: regions, maxSide: nil)
+    }
+
+    public static func regionalScore(
+        reference: CGImage,
+        distorted: CGImage,
+        regions: [CGRect],
+        maxSide: Int?
+    ) -> Double? {
+        guard let a = LumaImage.make(from: reference, maxSide: maxSide),
+            let b = LumaImage.make(from: distorted, maxSide: maxSide)
+        else { return nil }
+        return regionalScore(reference: a, distorted: b, regions: regions)
+    }
+
+    static func regionalScore(
+        reference a: LumaImage,
+        distorted b: LumaImage,
+        regions: [CGRect]
+    ) -> Double? {
         guard a.width == b.width, a.height == b.height else { return nil }
         let valid = regions.filter { $0.width > 2 && $0.height > 2 }
         guard !valid.isEmpty else { return nil }

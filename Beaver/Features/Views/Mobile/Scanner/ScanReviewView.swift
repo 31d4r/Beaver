@@ -53,6 +53,25 @@ struct ScanReviewView: View {
         } message: {
             Text(DesignSystem.Scan.renameMessage)
         }
+        .sheet(
+            isPresented: Binding(
+                get: { state.isChoosingCompression },
+                set: { isPresented in
+                    if !isPresented, state.isChoosingCompression {
+                        reactor.action(.cancelCompressionChoice)
+                    }
+                }
+            )
+        ) {
+            CompressionSaveSheet(
+                initialMode: state.compressionChoice,
+                onCancel: { reactor.action(.cancelCompressionChoice) },
+                onSave: { mode in
+                    reactor.action(.acceptCompression(mode))
+                    reactor.send(.confirmSave(mode))
+                }
+            )
+        }
         .confirmationDialog(
             DesignSystem.Scan.discardTitle,
             isPresented: $isDiscardPresented,

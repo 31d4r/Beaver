@@ -25,12 +25,15 @@ enum RateDistortionOptimizer {
         guard let baseline = ImageIOEncoder.encode(image, format: format, quality: baselineQuality, dpi: dpi)
         else { throw CompressionError.encodingFailed }
 
+        let sourceLuma = LumaImage.make(from: image, maxSide: policy.validationMaxSide)
+
         if format == .png || !policy.allowLossyJPEG {
             let decoded = ImageIOEncoder.decode(baseline)
             let pixelsEqual = decoded.map { RGBAImage.pixelsEqual(image, $0) } ?? false
             let report = try await report(
                 source: image, decoded: decoded, classification: classification,
-                referenceText: referenceText, policy: policy, pixelsEqual: pixelsEqual, includeOCR: false)
+                referenceText: referenceText, policy: policy, pixelsEqual: pixelsEqual, includeOCR: false,
+                sourceLuma: sourceLuma)
             let duration = ContinuousClock.now - started
             return (
                 baseline,
@@ -78,10 +81,10 @@ enum RateDistortionOptimizer {
             {
                 continue
             }
-            let pixelsEqual = RGBAImage.pixelsEqual(image, decoded)
             let qualityReport = try await report(
                 source: image, decoded: decoded, classification: classification,
-                referenceText: referenceText, policy: policy, pixelsEqual: pixelsEqual, includeOCR: false)
+                referenceText: referenceText, policy: policy, pixelsEqual: false, includeOCR: false,
+                sourceLuma: sourceLuma)
             var mutable = qualityReport
             let outcome = QualityGate.evaluate(
                 report: &mutable, policy: policy, isTextLike: false,
@@ -102,7 +105,8 @@ enum RateDistortionOptimizer {
                 }
                 let withOCR = try await report(
                     source: image, decoded: decoded, classification: classification,
-                    referenceText: reference, policy: policy, pixelsEqual: false, includeOCR: true)
+                    referenceText: reference, policy: policy, pixelsEqual: false, includeOCR: true,
+                    sourceLuma: sourceLuma)
                 var mutable = withOCR
                 let outcome = QualityGate.evaluate(
                     report: &mutable, policy: policy, isTextLike: true,
@@ -188,6 +192,7 @@ enum RateDistortionOptimizer {
         var usedMRC = false
         var evaluated = 1
         var usedFallback = true
+        let sourceLuma = LumaImage.make(from: image, maxSide: policy.validationMaxSide)
 
         for quality in policy.jpegQualities where evaluated < policy.maxCandidates {
             try Task.checkCancellation()
@@ -197,7 +202,7 @@ enum RateDistortionOptimizer {
             if data.count >= bestData.count { continue }
             if await accepts(
                 source: image, decoded: jpeg, classification: classification, text: text, policy: policy,
-                includeOCR: false)
+                includeOCR: false, sourceLuma: sourceLuma)
             {
                 bestData = data
                 usedMRC = false
@@ -227,7 +232,7 @@ enum RateDistortionOptimizer {
                         else { continue }
                         if await accepts(
                             source: image, decoded: reconstructed, classification: classification, text: text,
-                            policy: policy, includeOCR: false)
+                            policy: policy, includeOCR: false, sourceLuma: sourceLuma)
                         {
                             bestData = data
                             usedMRC = true
@@ -263,13 +268,15 @@ enum RateDistortionOptimizer {
         classification: ContentClassification,
         text: RecognizedText?,
         policy: CompressionPolicy,
-        includeOCR: Bool
+        includeOCR: Bool,
+        sourceLuma: LumaImage?
     ) async -> Bool {
         do {
-            let pixelsEqual = RGBAImage.pixelsEqual(source, decoded)
+            let pixelsEqual =
+                policy.requirePixelEquality ? RGBAImage.pixelsEqual(source, decoded) : false
             let qualityReport = try await report(
                 source: source, decoded: decoded, classification: classification, referenceText: text,
-                policy: policy, pixelsEqual: pixelsEqual, includeOCR: includeOCR)
+                policy: policy, pixelsEqual: pixelsEqual, includeOCR: includeOCR, sourceLuma: sourceLuma)
             var mutable = qualityReport
             let outcome = QualityGate.evaluate(
                 report: &mutable,
@@ -291,7 +298,8 @@ enum RateDistortionOptimizer {
         referenceText: RecognizedText?,
         policy: CompressionPolicy,
         pixelsEqual: Bool,
-        includeOCR: Bool
+        includeOCR: Bool,
+        sourceLuma: LumaImage?
     ) async throws -> QualityReport {
         try Task.checkCancellation()
         guard let decoded else {
@@ -299,14 +307,28 @@ enum RateDistortionOptimizer {
                 globalSSIM: 0, textRegionSSIM: nil, edgeSimilarity: 0, characterErrorRate: nil,
                 protectedRegionsValid: false, structuralIntegrityValid: false, outcome: .failed, pixelsEqual: false)
         }
-        let ssim = SSIMCalculator.score(reference: source, distorted: decoded) ?? 0
-        let edge = EdgeSimilarity.score(reference: source, distorted: decoded) ?? 0
+        let maxSide = policy.validationMaxSide
+        let referenceLuma = sourceLuma ?? LumaImage.make(from: source, maxSide: maxSide)
+        let decodedLuma = LumaImage.make(from: decoded, maxSide: maxSide)
+        let ssim: Double
+        let edge: Double
+        if let referenceLuma, let decodedLuma {
+            ssim = SSIMCalculator.score(reference: referenceLuma, distorted: decodedLuma) ?? 0
+            edge = EdgeSimilarity.score(reference: referenceLuma, distorted: decodedLuma) ?? 0
+        } else {
+            ssim = 0
+            edge = 0
+        }
         let boxes = classification.protectedRegions.map(\.bounds)
-        let textSSIM =
-            boxes.isEmpty
-            ? nil
-            : SSIMCalculator.regionalScore(
-                reference: source, distorted: decoded, regions: boxes)
+        let textSSIM: Double?
+        if boxes.isEmpty {
+            textSSIM = nil
+        } else if let referenceLuma, let decodedLuma {
+            textSSIM = SSIMCalculator.regionalScore(
+                reference: referenceLuma, distorted: decodedLuma, regions: boxes)
+        } else {
+            textSSIM = nil
+        }
         var cer: Double?
         if includeOCR, classification.isTextLike, !policy.requirePixelEquality {
             let compared = await OCRValidator.compare(

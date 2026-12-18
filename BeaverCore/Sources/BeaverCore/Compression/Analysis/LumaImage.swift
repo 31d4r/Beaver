@@ -120,8 +120,12 @@ enum RGBAImage {
         return Array(UnsafeBufferPointer(start: buffer, count: width * height * 4))
     }
 
-    static func colorStats(_ image: CGImage) -> (uniqueApprox: Int, chromaMean: Double, isGrayscale: Bool)? {
-        guard let pixels = rgba(image) else { return nil }
+    static func colorStats(
+        _ image: CGImage,
+        maxSide: Int = 512
+    ) -> (uniqueApprox: Int, chromaMean: Double, isGrayscale: Bool)? {
+        let sampled = downsampled(image, maxSide: maxSide) ?? image
+        guard let pixels = rgba(sampled) else { return nil }
         var occupied = Set<UInt16>()
         var chromaSum = 0.0
         var gray = true
@@ -137,5 +141,27 @@ enum RGBAImage {
             occupied.insert(key)
         }
         return (occupied.count, chromaSum / Double(max(count, 1)), gray)
+    }
+
+    static func downsampled(_ image: CGImage, maxSide: Int) -> CGImage? {
+        let longest = max(image.width, image.height)
+        guard longest > maxSide, maxSide > 0 else { return image }
+        let scale = Double(maxSide) / Double(longest)
+        let width = max(1, Int((Double(image.width) * scale).rounded()))
+        let height = max(1, Int((Double(image.height) * scale).rounded()))
+        guard
+            let context = CGContext(
+                data: nil,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: width * 4,
+                space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        else { return nil }
+        context.interpolationQuality = .medium
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()
     }
 }
