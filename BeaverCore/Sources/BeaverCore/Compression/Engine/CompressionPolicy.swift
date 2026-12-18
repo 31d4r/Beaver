@@ -15,6 +15,8 @@ public struct CompressionPolicy: Sendable, Equatable {
     public var requirePixelEquality: Bool
     /// When OCR cannot run on a text-like page, reject the candidate instead of treating it as safe.
     public var rejectWhenOCRUnavailableOnText: Bool
+    /// Longest side used for SSIM, edge, and regional checks. Encoding stays at full resolution.
+    public var validationMaxSide: Int
 
     public init(
         minGlobalSSIM: Double,
@@ -28,7 +30,8 @@ public struct CompressionPolicy: Sendable, Equatable {
         backgroundDPICandidates: [Double],
         maxCandidates: Int,
         requirePixelEquality: Bool,
-        rejectWhenOCRUnavailableOnText: Bool
+        rejectWhenOCRUnavailableOnText: Bool,
+        validationMaxSide: Int = 1024
     ) {
         self.minGlobalSSIM = minGlobalSSIM
         self.minTextSSIM = minTextSSIM
@@ -42,6 +45,7 @@ public struct CompressionPolicy: Sendable, Equatable {
         self.maxCandidates = maxCandidates
         self.requirePixelEquality = requirePixelEquality
         self.rejectWhenOCRUnavailableOnText = rejectWhenOCRUnavailableOnText
+        self.validationMaxSide = validationMaxSide
     }
 
     public static let lossless = CompressionPolicy(
@@ -56,7 +60,8 @@ public struct CompressionPolicy: Sendable, Equatable {
         backgroundDPICandidates: [],
         maxCandidates: 2,
         requirePixelEquality: true,
-        rejectWhenOCRUnavailableOnText: false
+        rejectWhenOCRUnavailableOnText: false,
+        validationMaxSide: 1024
     )
 
     public static let adaptive = CompressionPolicy(
@@ -71,7 +76,8 @@ public struct CompressionPolicy: Sendable, Equatable {
         backgroundDPICandidates: [100, 150, 200],
         maxCandidates: 12,
         requirePixelEquality: false,
-        rejectWhenOCRUnavailableOnText: true
+        rejectWhenOCRUnavailableOnText: true,
+        validationMaxSide: 1024
     )
 
     public static let maximum = CompressionPolicy(
@@ -86,7 +92,8 @@ public struct CompressionPolicy: Sendable, Equatable {
         backgroundDPICandidates: [100, 150, 200],
         maxCandidates: 12,
         requirePixelEquality: false,
-        rejectWhenOCRUnavailableOnText: true
+        rejectWhenOCRUnavailableOnText: true,
+        validationMaxSide: 1024
     )
 
     public static func policy(for mode: CompressionMode) -> CompressionPolicy {

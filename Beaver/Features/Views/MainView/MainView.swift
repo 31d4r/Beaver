@@ -124,6 +124,7 @@ struct MainView: View {
                 }
             }
             .removeAllConfirmation(reactor: reactor)
+            .compressionSavePrompt(reactor: reactor)
             .exportAlert(reactor: reactor)
             .sheet(item: recognizedTextBinding) { _ in
                 RecognizedTextSheet(content: recognizedTextBinding)

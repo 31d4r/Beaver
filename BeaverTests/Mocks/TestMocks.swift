@@ -151,5 +151,8 @@ extension BeaverReactor {
     /// Combine for both. Lets export tests read as "save these as one file".
     func exportOneFile() async {
         await action(.perform(DocumentAction.singleFile(for: state.targets)))
+        if state.compressionPrompt != nil {
+            await action(.confirmCompression(CompressionPreference.mode))
+        }
     }
 }

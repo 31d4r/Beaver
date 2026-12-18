@@ -138,49 +138,65 @@ public struct ImageService: ImageServiceProtocol {
             return await convertImagesToPDF(
                 imageUrls: imageUrls, rotations: rotations, recognizeText: recognizeText)
         }
-        var pages: [(image: CGImage, size: CGSize)] = []
+        let data = NSMutableData()
+        guard
+            let consumer = CGDataConsumer(data: data as CFMutableData),
+            let context = CGContext(consumer: consumer, mediaBox: nil, nil)
+        else {
+            return ImageConversionResult(document: nil, skippedURLs: imageUrls)
+        }
         var texts: [RecognizedText?] = []
         var skippedURLs: [URL] = []
-        for (index, imageUrl) in imageUrls.enumerated() {
-            if Task.isCancelled { return ImageConversionResult(document: nil, skippedURLs: []) }
-            guard let page = fullSizePage(for: imageUrl) else {
-                skippedURLs.append(imageUrl)
-                continue
-            }
-            let rotation = rotations.indices.contains(index) ? rotations[index] : .zero
-            let image = Self.rotatedPixelImage(page.image, by: rotation) ?? page.image
-            let size = rotation.rotatedSize(page.size)
-            pages.append((image, size))
-            if recognizeText {
-                texts.append((try? await TextRecognizer.recognize(in: image)) ?? RecognizedText(runs: []))
-            } else {
-                texts.append(nil)
-            }
-        }
-        guard !pages.isEmpty else {
-            return ImageConversionResult(document: nil, skippedURLs: skippedURLs)
-        }
+        var pageCount = 0
         do {
-            var encoded: [(image: CGImage, size: CGSize)] = []
-            for (index, page) in pages.enumerated() {
+            for (index, imageUrl) in imageUrls.enumerated() {
                 if Task.isCancelled { return ImageConversionResult(document: nil, skippedURLs: []) }
-                let classification = ContentClassifier.classify(
-                    page.image, text: texts.indices.contains(index) ? texts[index] : nil)
+                guard let page = fullSizePage(for: imageUrl) else {
+                    skippedURLs.append(imageUrl)
+                    continue
+                }
+                let rotation = rotations.indices.contains(index) ? rotations[index] : .zero
+                let image = Self.rotatedPixelImage(page.image, by: rotation) ?? page.image
+                let size = rotation.rotatedSize(page.size)
+                let recognized: RecognizedText?
+                if recognizeText {
+                    recognized = (try? await TextRecognizer.recognize(in: image)) ?? RecognizedText(runs: [])
+                } else {
+                    recognized = nil
+                }
+                texts.append(recognized)
+                let classification = ContentClassifier.classify(image, text: recognized)
                 let (jpegData, _) = try await RateDistortionOptimizer.compressImage(
-                    page.image, format: .jpeg, mode: compression, dpi: nil,
-                    classification: classification,
-                    referenceText: texts.indices.contains(index) ? texts[index] : nil)
+                    image, format: .jpeg, mode: compression, dpi: nil,
+                    classification: classification, referenceText: recognized)
                 let jpeg =
-                    ImageIOEncoder.decode(jpegData) ?? ImageIOEncoder.jpegImage(page.image, quality: 0.82)
-                    ?? page.image
-                encoded.append((jpeg, page.size))
+                    ImageIOEncoder.decode(jpegData) ?? ImageIOEncoder.jpegImage(image, quality: 0.82) ?? image
+                var mediaBox = CGRect(origin: .zero, size: size)
+                let pageInfo =
+                    [
+                        kCGPDFContextMediaBox as String: Data(
+                            bytes: &mediaBox,
+                            count: MemoryLayout<CGRect>.size
+                        )
+                    ] as CFDictionary
+                context.beginPDFPage(pageInfo)
+                context.interpolationQuality = .high
+                context.draw(jpeg, in: mediaBox)
+                if let recognized, !recognized.isEmpty {
+                    ScanPDFWriter.drawInvisibleText(recognized, in: mediaBox, context: context)
+                }
+                context.endPDFPage()
+                pageCount += 1
             }
-            let data = try PDFRasterEncoder.pdf(pages: encoded, text: recognizeText ? texts : [])
-            return ImageConversionResult(document: PDFDocument(data: data), skippedURLs: skippedURLs)
+            context.closePDF()
         } catch {
             return convertSync(
                 imageUrls: imageUrls, rotations: rotations, text: recognizeText ? texts : nil)
         }
+        guard pageCount > 0 else {
+            return ImageConversionResult(document: nil, skippedURLs: skippedURLs)
+        }
+        return ImageConversionResult(document: PDFDocument(data: data as Data), skippedURLs: skippedURLs)
     }
 
     private func convertSync(
