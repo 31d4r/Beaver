@@ -18,6 +18,7 @@ struct MobileMainView: View {
     @State private var photoSelection: [PhotosPickerItem] = []
     @State private var photoImport: Task<Void, Never>?
     @State private var scanRequest: ScanRequest?
+    @State private var documentPendingEdit: ExportedDocument?
     @State private var isScanPhotoPickerPresented = false
     @State private var scanPhotoSelection: [PhotosPickerItem] = []
     @State private var isCameraDeniedPresented = false
@@ -101,6 +102,12 @@ struct MobileMainView: View {
             ScanFlowView(request: request) { url in
                 scanRequest = nil
                 reactor.send(.addScan(url))
+            }
+        }
+        .fullScreenCover(item: $documentPendingEdit) { document in
+            ScanFlowView(request: ScanRequest(source: .existingPDF(document.url))) { _ in
+                documentPendingEdit = nil
+                reloadExportedDocuments()
             }
         }
         .alert(DesignSystem.Scan.cameraDeniedTitle, isPresented: $isCameraDeniedPresented) {
@@ -216,6 +223,9 @@ struct MobileMainView: View {
                         quickLookURL = document.url
                     },
                     onRename: renameExportedDocument,
+                    onEdit: { document in
+                        documentPendingEdit = document
+                    },
                     onDelete: deleteExportedDocument
                 )
             }

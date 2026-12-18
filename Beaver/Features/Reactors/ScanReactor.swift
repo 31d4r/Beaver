@@ -2,6 +2,7 @@ import AsyncReactor
 import BeaverCore
 import CoreGraphics
 import Foundation
+import PDFKit
 import SwiftUI
 
 /// One scan under review before it becomes a PDF: its pages in order, the page on screen
@@ -15,6 +16,8 @@ final class ScanReactor: AsyncReactor {
         case retake(id: UUID, with: CGImage)
         /// Photos from the library. Vision looks for the page in each one.
         case addPhotos([URL])
+        /// Pages already in a PDF, drawn as they appear so they can be reviewed again.
+        case loadPDF(URL)
         /// Writes the PDF; `state.savedURL` says where.
         case save
     }
@@ -85,6 +88,8 @@ final class ScanReactor: AsyncReactor {
     private let saveLocationProvider: SaveLocationProviding
     private let defaultName: String
     private let writePDF: PDFWriter
+    /// When set, Save writes over this PDF instead of asking for a new scan location.
+    private let overwriteURL: URL?
     /// The running save, kept so Cancel can stop it.
     private var saveTask: Task<Bool, Never>?
 
@@ -92,7 +97,8 @@ final class ScanReactor: AsyncReactor {
         builder: ScanDocumentBuilder = ScanDocumentBuilder(),
         saveLocationProvider: SaveLocationProviding = PlatformSaveLocationService.forScans(),
         date: Date = .now,
-        writePDF: PDFWriter? = nil
+        writePDF: PDFWriter? = nil,
+        overwriteURL: URL? = nil
     ) {
         self.builder = builder
         self.writePDF =
@@ -101,6 +107,7 @@ final class ScanReactor: AsyncReactor {
                     pages, to: url, recognizeText: recognizeText, compression: CompressionPreference.mode)
             }
         self.saveLocationProvider = saveLocationProvider
+        self.overwriteURL = overwriteURL
         self.defaultName = ScanFileName.make(prefix: DesignSystem.Scan.namePrefix, date: date)
         self.state = State(name: defaultName, makeTextSearchable: TextSearchablePreference.isEnabled)
     }
@@ -111,6 +118,8 @@ final class ScanReactor: AsyncReactor {
             await add { builder in await Self.store(images, using: builder) }
         case .addPhotos(let urls):
             await add { builder in await Self.findPages(in: urls, using: builder) }
+        case .loadPDF(let url):
+            await loadPDF(url)
         case .retake(let id, let image):
             await retake(id, with: image)
         case .save:
@@ -214,6 +223,43 @@ final class ScanReactor: AsyncReactor {
         return prepared
     }
 
+    /// Draws each PDF page as it appears and stores it as an original, uncropped review page.
+    private func loadPDF(_ url: URL) async {
+        guard state.canEdit else { return }
+        state.activity = .preparing
+        let prepared = await Self.rasterize(url, using: builder)
+        state.activity = nil
+        guard !prepared.pages.isEmpty else {
+            state.errorMessage = DesignSystem.Pages.unreadable
+            return
+        }
+        state.name = url.deletingPathExtension().lastPathComponent
+        state.pages.append(contentsOf: prepared.pages)
+        state.currentPageID = prepared.pages.first?.id
+        if prepared.failedCount > 0 {
+            state.errorMessage = DesignSystem.Scan.pagesFailed(prepared.failedCount)
+        }
+    }
+
+    @concurrent
+    private nonisolated static func rasterize(_ url: URL, using builder: ScanDocumentBuilder) async -> Prepared {
+        var prepared = Prepared()
+        let exporter = PDFPageExporter()
+        guard let document = try? exporter.open(url) else { return prepared }
+        for index in 0..<document.pageCount {
+            guard
+                let page = document.page(at: index),
+                let image = PDFPageExporter.render(page),
+                let stored = try? builder.store(image)
+            else {
+                prepared.failedCount += 1
+                continue
+            }
+            prepared.pages.append(ScanPage(imageURL: stored, quad: .fullImage, filter: .original))
+        }
+        return prepared
+    }
+
     private func retake(_ id: UUID, with image: CGImage) async {
         guard state.canEdit, state.pages.contains(where: { $0.id == id }) else { return }
         state.activity = .preparing
@@ -246,25 +292,73 @@ final class ScanReactor: AsyncReactor {
     private func save() async {
         guard state.canSave else { return }
         let name = ScanFileName.sanitized(state.name) ?? defaultName
-        guard let url = saveLocationProvider.saveLocation(defaultName: "\(name).pdf", prompt: DesignSystem.Scan.save)
-        else {
+        guard let destination = saveDestination(named: name) else {
             state.errorMessage = DesignSystem.Scan.saveFailed
             return
         }
+        let writeURL = overwriteURL == nil ? destination.url : temporarySaveURL(beside: destination.url)
         state.activity = .saving
         let pages = state.pages
         let recognizeText = state.makeTextSearchable
         let writePDF = writePDF
-        let task = Task { await Self.write(pages, to: url, recognizeText: recognizeText, using: writePDF) }
+        let task = Task { await Self.write(pages, to: writeURL, recognizeText: recognizeText, using: writePDF) }
         saveTask = task
         let isWritten = await task.value
         saveTask = nil
         state.activity = nil
         if isWritten {
+            if overwriteURL != nil {
+                do {
+                    try Self.replaceSavedPDF(
+                        at: writeURL, onto: destination.url, removing: destination.replacedURL)
+                } catch {
+                    try? FileManager.default.removeItem(at: writeURL)
+                    state.errorMessage = DesignSystem.Scan.saveFailed
+                    return
+                }
+            }
             builder.discard(pages)
-            state.savedURL = url
+            state.savedURL = destination.url
         } else if !task.isCancelled {
             state.errorMessage = DesignSystem.Scan.saveFailed
+        }
+    }
+
+    /// Where this save goes. A new scan asks the save location; an edit stays in the same folder.
+    private func saveDestination(named name: String) -> (url: URL, replacedURL: URL?)? {
+        if let overwriteURL {
+            let folder = overwriteURL.deletingLastPathComponent()
+            let destination = folder.appendingPathComponent("\(name).pdf")
+            if destination.standardizedFileURL != overwriteURL.standardizedFileURL,
+                FileManager.default.fileExists(atPath: destination.path)
+            {
+                return nil
+            }
+            return (destination, overwriteURL)
+        }
+        guard
+            let url = saveLocationProvider.saveLocation(
+                defaultName: "\(name).pdf", prompt: DesignSystem.Scan.save)
+        else { return nil }
+        return (url, nil)
+    }
+
+    /// A hidden temp file in the same folder, so a failed overwrite never touches the original.
+    private func temporarySaveURL(beside destination: URL) -> URL {
+        destination.deletingLastPathComponent()
+            .appendingPathComponent(".\(UUID().uuidString).saving.pdf")
+    }
+
+    /// Puts the newly written PDF at `destination`, then removes the previous file when the name changed.
+    private static func replaceSavedPDF(at temporary: URL, onto destination: URL, removing original: URL?) throws {
+        let fileManager = FileManager.default
+        if fileManager.fileExists(atPath: destination.path) {
+            _ = try fileManager.replaceItemAt(destination, withItemAt: temporary)
+        } else {
+            try fileManager.moveItem(at: temporary, to: destination)
+        }
+        if let original, original.standardizedFileURL != destination.standardizedFileURL {
+            try? fileManager.removeItem(at: original)
         }
     }
 

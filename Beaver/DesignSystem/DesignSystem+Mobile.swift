@@ -152,6 +152,12 @@ extension DesignSystem {
                 comment: "iOS: swipe action and confirmation button to delete an exported document"
             )
         }
+        static var editExport: String {
+            String(
+                localized: "mobile.recentExports.edit", defaultValue: "Edit",
+                comment: "iOS: swipe action to edit an exported PDF in scan review"
+            )
+        }
         static var deleteExportTitle: String {
             String(
                 localized: "mobile.recentExports.delete.title", defaultValue: "Delete Document?",

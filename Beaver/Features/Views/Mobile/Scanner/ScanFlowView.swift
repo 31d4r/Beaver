@@ -12,10 +12,20 @@ struct ScanRequest: Identifiable {
         case photos([PhotosPickerItem])
         /// File URLs supplied by UI tests (no Photos picker).
         case fixture([URL])
+        /// An exported PDF opened again so its pages can be edited and saved in place.
+        case existingPDF(URL)
     }
 
     let id = UUID()
     let source: Source
+
+    /// The PDF Save should overwrite, when this review is editing an export.
+    var overwriteURL: URL? {
+        switch source {
+        case .existingPDF(let url): url
+        case .camera, .photos, .fixture: nil
+        }
+    }
 }
 
 /// One scan from start to saved PDF: the camera or the picked photos first, then the review.
@@ -25,7 +35,7 @@ struct ScanFlowView: View {
     let onSaved: (URL) -> Void
 
     var body: some View {
-        ReactorView(ScanReactor()) {
+        ReactorView(ScanReactor(overwriteURL: request.overwriteURL)) {
             ScanFlowContent(request: request, onSaved: onSaved)
         }
     }
@@ -63,6 +73,10 @@ private struct ScanFlowContent: View {
                 await addPhotos(items)
             case .fixture(let urls):
                 await reactor.action(.addPhotos(urls))
+            case .existingPDF(let url):
+                isLoadingPhotos = true
+                await reactor.action(.loadPDF(url))
+                isLoadingPhotos = false
             case .camera:
                 break
             }

@@ -5,10 +5,12 @@ import SwiftUI
 
 /// List of documents recently exported through Beaver, shown on the first screen when the
 /// workspace is empty. Tapping opens Quick Look; swiping left deletes with confirmation.
+/// PDF rows also offer Edit, which opens the same review used after scanning.
 struct MobileRecentExportsView: View {
     let documents: [ExportedDocument]
     let onSelect: (ExportedDocument) -> Void
     let onRename: (ExportedDocument, String) -> Void
+    let onEdit: (ExportedDocument) -> Void
     let onDelete: (ExportedDocument) -> Void
 
     @State private var documentPendingDeletion: ExportedDocument?
@@ -43,6 +45,13 @@ struct MobileRecentExportsView: View {
                         documentPendingDeletion = document
                     } label: {
                         Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
+                    }
+                    if document.isPDF {
+                        Button {
+                            onEdit(document)
+                        } label: {
+                            Label(DesignSystem.Mobile.editExport, systemImage: "pencil")
+                        }
                     }
                 }
                 .contextMenu {
