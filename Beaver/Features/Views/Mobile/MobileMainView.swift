@@ -184,7 +184,7 @@ struct MobileMainView: View {
             return count == 0 ? DesignSystem.Mobile.selectItems : DesignSystem.Mobile.selectedTitle(count)
         }
         if state.isEmpty && !exportedDocuments.isEmpty {
-            return DesignSystem.Mobile.recentExportsTitle
+            return DesignSystem.Mobile.libraryTitle
         }
         return DesignSystem.Workspace.title
     }
@@ -218,7 +218,7 @@ struct MobileMainView: View {
             if exportedDocuments.isEmpty {
                 MobileEmptyStateView(isTargeted: isDropTargeted)
             } else {
-                MobileRecentExportsView(
+                MobileLibraryView(
                     documents: exportedDocuments,
                     onSelect: { document in
                         quickLookURL = document.url
@@ -227,7 +227,8 @@ struct MobileMainView: View {
                     onEdit: { document in
                         documentPendingEdit = document
                     },
-                    onDelete: deleteExportedDocument
+                    onDelete: deleteExportedDocument,
+                    onDocumentAction: handleLibraryAction
                 )
             }
         } else {
@@ -266,6 +267,20 @@ struct MobileMainView: View {
             }
         } catch {
             reactor.send(.showAlert(message: error.localizedDescription, success: false))
+        }
+    }
+
+    /// Adds the saved file to the workspace. Merge and Combine stop there so more files can
+    /// join; Split, Convert and the image exports run on that file next.
+    private func handleLibraryAction(_ document: ExportedDocument, _ action: DocumentAction) {
+        Task {
+            await reactor.action(.addFiles([document.url]))
+            switch action {
+            case .merge, .combine:
+                return
+            case .split, .convert, .exportPNG, .exportJPEG:
+                await reactor.action(.perform(action))
+            }
         }
     }
 

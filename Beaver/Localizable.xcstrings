@@ -14215,6 +14215,30 @@
         }
       }
     },
+    "mobile.library.more" : {
+      "comment" : "iOS: swipe action that opens Edit, Split, Merge and other document actions",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        }
+      }
+    },
+    "mobile.library.title" : {
+      "comment" : "iOS: title for saved documents on the first screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library"
+          }
+        }
+      }
+    },
     "mobile.photos" : {
       "comment" : "iOS: add images from the photo library",
       "extractionState" : "manual",
@@ -14576,7 +14600,7 @@
       }
     },
     "mobile.recentExports.edit" : {
-      "comment" : "iOS: swipe action to edit an exported PDF in scan review",
+      "comment" : "iOS: action to edit a saved PDF in scan review",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

@@ -139,11 +139,17 @@ extension DesignSystem {
             )
         }
 
-        // Recent exports list on iOS first screen.
-        static var recentExportsTitle: String {
+        // Library list on iOS first screen.
+        static var libraryTitle: String {
             String(
-                localized: "mobile.recentExports.title", defaultValue: "Recent Exports",
-                comment: "iOS: section header for recently exported documents on the first screen"
+                localized: "mobile.library.title", defaultValue: "Library",
+                comment: "iOS: title for saved documents on the first screen"
+            )
+        }
+        static var moreActions: String {
+            String(
+                localized: "mobile.library.more", defaultValue: "More",
+                comment: "iOS: swipe action that opens Edit, Split, Merge and other document actions"
             )
         }
         static var deleteExport: String {
@@ -155,7 +161,7 @@ extension DesignSystem {
         static var editExport: String {
             String(
                 localized: "mobile.recentExports.edit", defaultValue: "Edit",
-                comment: "iOS: swipe action to edit an exported PDF in scan review"
+                comment: "iOS: action to edit a saved PDF in scan review"
             )
         }
         static var deleteExportTitle: String {

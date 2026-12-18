@@ -24,8 +24,9 @@ struct ExportedDocumentStoreTests {
         return url
     }
 
-    @Test func loadDocumentsIncludesOnlyExportFoldersSortedNewestFirst() throws {
+    @Test func loadDocumentsIncludesScansAndExportFoldersSortedNewestFirst() throws {
         let olderDate = Date(timeIntervalSince1970: 1_700_000_000)
+        let scanDate = Date(timeIntervalSince1970: 1_700_000_500)
         let newerDate = Date(timeIntervalSince1970: 1_700_001_000)
 
         let olderFolder = documents.appendingPathComponent("export-2026-11-13_10-00-00", isDirectory: true)
@@ -34,14 +35,16 @@ struct ExportedDocumentStoreTests {
 
         try writeFile("Older.pdf", in: olderFolder, modifiedAt: olderDate)
         try writeFile("Newer.png", in: newerFolder, modifiedAt: newerDate)
-        try writeFile("Scan.pdf", in: documents, modifiedAt: newerDate)
+        try writeFile("Scan.pdf", in: documents, modifiedAt: scanDate)
+        try writeFile("Notes.txt", in: documents, modifiedAt: newerDate)
         try writeFile("Ignored.pdf", in: unrelatedFolder, modifiedAt: newerDate)
 
         let loaded = store.loadDocuments()
 
-        #expect(loaded.map(\.name) == ["Newer.png", "Older.pdf"])
+        #expect(loaded.map(\.name) == ["Newer.png", "Scan.pdf", "Older.pdf"])
         #expect(loaded[0].isPDF == false)
         #expect(loaded[1].isPDF == true)
+        #expect(loaded[2].isPDF == true)
     }
 
     @Test func deleteRemovesFileAndPrunesEmptyExportFolder() throws {
@@ -72,6 +75,17 @@ struct ExportedDocumentStoreTests {
         #expect(FileManager.default.fileExists(atPath: first.path))
         #expect(FileManager.default.fileExists(atPath: folder.path))
         #expect(store.loadDocuments().map(\.name) == ["Page1.png"])
+    }
+
+    @Test func deleteRemovesAScanSavedInDocuments() throws {
+        let fileURL = try writeFile("Scan.pdf", in: documents, modifiedAt: Date())
+        let doc = try #require(store.loadDocuments().first)
+
+        try store.delete(doc)
+
+        #expect(!FileManager.default.fileExists(atPath: fileURL.path))
+        #expect(FileManager.default.fileExists(atPath: documents.path))
+        #expect(store.loadDocuments().isEmpty)
     }
 
     @Test func renamePreservesExtensionAndMovesFileOnDisk() throws {

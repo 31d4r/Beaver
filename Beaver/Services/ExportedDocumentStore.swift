@@ -1,7 +1,10 @@
 #if os(iOS)
+import BeaverCore
 import Foundation
+import UniformTypeIdentifiers
 
-/// A file exported through Beaver into one of the `export-*` folders in the app's Documents directory.
+/// A PDF or image saved in Beaver's Documents folder: a scan in Documents itself, or a file
+/// from an export in one of the `export-*` folders.
 struct ExportedDocument: Identifiable, Equatable, Sendable {
     let url: URL
     let name: String
@@ -12,7 +15,7 @@ struct ExportedDocument: Identifiable, Equatable, Sendable {
     var id: URL { url }
 }
 
-/// Reads and deletes documents exported through Beaver's `export-*` folders in Documents.
+/// Reads, renames and deletes PDFs and images saved in Beaver's Documents folder.
 @MainActor
 struct ExportedDocumentStore {
     private let directory: URL?
@@ -25,11 +28,11 @@ struct ExportedDocumentStore {
         directory ?? DocumentsSaveLocationService.documentsDirectory
     }
 
-    /// Returns all regular, non-hidden files inside `export-*` subfolders of Documents, newest first.
+    /// Returns PDFs and images in Documents and in `export-*` subfolders, newest first.
     func loadDocuments() -> [ExportedDocument] {
         guard let documents = documentsFolder else { return [] }
         let fileManager = FileManager.default
-        let folderKeys: Set<URLResourceKey> = [.isDirectoryKey, .nameKey]
+        let folderKeys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isHiddenKey]
         let fileKeys: Set<URLResourceKey> = [
             .isRegularFileKey,
             .isHiddenKey,
@@ -41,7 +44,7 @@ struct ExportedDocumentStore {
         guard
             let topEntries = try? fileManager.contentsOfDirectory(
                 at: documents,
-                includingPropertiesForKeys: Array(folderKeys),
+                includingPropertiesForKeys: Array(folderKeys.union(fileKeys)),
                 options: [.skipsHiddenFiles]
             )
         else { return [] }
@@ -49,40 +52,27 @@ struct ExportedDocumentStore {
         var results: [ExportedDocument] = []
 
         for entry in topEntries {
-            guard
-                let values = try? entry.resourceValues(forKeys: folderKeys),
-                values.isDirectory == true,
-                entry.lastPathComponent.hasPrefix(DocumentsSaveLocationService.exportFolderPrefix)
-            else { continue }
+            guard let values = try? entry.resourceValues(forKeys: folderKeys) else { continue }
 
-            guard
-                let files = try? fileManager.contentsOfDirectory(
-                    at: entry,
-                    includingPropertiesForKeys: Array(fileKeys),
-                    options: [.skipsHiddenFiles]
-                )
-            else { continue }
-
-            for fileURL in files {
-                guard
-                    let fileValues = try? fileURL.resourceValues(forKeys: fileKeys),
-                    fileValues.isRegularFile == true,
-                    fileValues.isHidden != true
+            if values.isDirectory == true {
+                guard entry.lastPathComponent.hasPrefix(DocumentsSaveLocationService.exportFolderPrefix)
                 else { continue }
 
-                let date = fileValues.contentModificationDate ?? fileValues.creationDate ?? .distantPast
-                let size = fileValues.fileSize.map { Int64($0) }
-                let isPDF = fileURL.pathExtension.lowercased() == "pdf"
-
-                results.append(
-                    ExportedDocument(
-                        url: fileURL,
-                        name: fileURL.lastPathComponent,
-                        exportedAt: date,
-                        fileSize: size,
-                        isPDF: isPDF
+                guard
+                    let files = try? fileManager.contentsOfDirectory(
+                        at: entry,
+                        includingPropertiesForKeys: Array(fileKeys),
+                        options: [.skipsHiddenFiles]
                     )
-                )
+                else { continue }
+
+                for fileURL in files {
+                    if let document = document(at: fileURL, fileKeys: fileKeys) {
+                        results.append(document)
+                    }
+                }
+            } else if let document = document(at: entry, fileKeys: fileKeys) {
+                results.append(document)
             }
         }
 
@@ -94,7 +84,7 @@ struct ExportedDocumentStore {
         }
     }
 
-    /// Deletes the exported document from disk and removes its parent `export-*` folder if empty.
+    /// Deletes the saved document from disk and removes its parent `export-*` folder if empty.
     func delete(_ document: ExportedDocument) throws {
         let fileManager = FileManager.default
         let fileURL = document.url
@@ -112,7 +102,7 @@ struct ExportedDocumentStore {
         try? fileManager.removeItem(at: parent)
     }
 
-    /// Renames the exported document on disk, keeping its original file extension if omitted.
+    /// Renames the saved document on disk, keeping its original file extension if omitted.
     func rename(_ document: ExportedDocument, to rawName: String) throws -> ExportedDocument {
         let trimmed = rawName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !trimmed.contains("/"), !trimmed.contains(":") else {
@@ -141,6 +131,37 @@ struct ExportedDocumentStore {
             fileSize: document.fileSize,
             isPDF: destination.pathExtension.lowercased() == "pdf"
         )
+    }
+
+    private func document(at fileURL: URL, fileKeys: Set<URLResourceKey>) -> ExportedDocument? {
+        guard
+            let fileValues = try? fileURL.resourceValues(forKeys: fileKeys),
+            fileValues.isRegularFile == true,
+            fileValues.isHidden != true,
+            isLibraryFile(fileURL)
+        else { return nil }
+
+        let date = fileValues.contentModificationDate ?? fileValues.creationDate ?? .distantPast
+        let size = fileValues.fileSize.map { Int64($0) }
+        let isPDF = fileURL.pathExtension.lowercased() == "pdf"
+
+        return ExportedDocument(
+            url: fileURL,
+            name: fileURL.lastPathComponent,
+            exportedAt: date,
+            fileSize: size,
+            isPDF: isPDF
+        )
+    }
+
+    /// PDFs and images Beaver can open. Falls back to the file extension when the content
+    /// type on disk does not match the name.
+    private func isLibraryFile(_ url: URL) -> Bool {
+        if DroppedFileKind.pdf.accepts(url) || DroppedFileKind.image.accepts(url) {
+            return true
+        }
+        guard let type = UTType(filenameExtension: url.pathExtension) else { return false }
+        return DroppedFileKind.pdf.accepts(type) || DroppedFileKind.image.accepts(type)
     }
 }
 #endif
