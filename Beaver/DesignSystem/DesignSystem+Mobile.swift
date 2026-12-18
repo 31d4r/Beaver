@@ -138,5 +138,56 @@ extension DesignSystem {
                 localized: "mobile.selected", defaultValue: "Selected", comment: "iOS: VoiceOver value of a chosen file"
             )
         }
+
+        // Recent exports list on iOS first screen.
+        static var recentExportsTitle: String {
+            String(
+                localized: "mobile.recentExports.title", defaultValue: "Recent Exports",
+                comment: "iOS: section header for recently exported documents on the first screen"
+            )
+        }
+        static var deleteExport: String {
+            String(
+                localized: "mobile.recentExports.delete", defaultValue: "Delete",
+                comment: "iOS: swipe action and confirmation button to delete an exported document"
+            )
+        }
+        static var deleteExportTitle: String {
+            String(
+                localized: "mobile.recentExports.delete.title", defaultValue: "Delete Document?",
+                comment: "iOS: confirmation alert title when deleting an exported document"
+            )
+        }
+        static func deleteExportMessage(_ fileName: String) -> String {
+            String(
+                localized: "mobile.recentExports.delete.message",
+                defaultValue: "“\(fileName)” will be permanently deleted from Beaver’s folder.",
+                comment: "iOS: confirmation alert message when deleting an exported document"
+            )
+        }
+        static var cancel: String {
+            String(
+                localized: "mobile.recentExports.cancel", defaultValue: "Cancel",
+                comment: "iOS: cancel button in delete confirmation alert"
+            )
+        }
+        static var renameExport: String {
+            String(
+                localized: "mobile.recentExports.rename", defaultValue: "Rename",
+                comment: "iOS: context menu action and alert button to rename an exported document"
+            )
+        }
+        static var renameExportTitle: String {
+            String(
+                localized: "mobile.recentExports.rename.title", defaultValue: "Rename Document",
+                comment: "iOS: alert title when renaming an exported document"
+            )
+        }
+        static var renameExportPlaceholder: String {
+            String(
+                localized: "mobile.recentExports.rename.placeholder", defaultValue: "Document name",
+                comment: "iOS: text field placeholder when renaming an exported document"
+            )
+        }
     }
 }
