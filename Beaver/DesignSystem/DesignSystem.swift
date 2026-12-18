@@ -66,6 +66,7 @@ enum DesignSystem {
         static let selectionEmpty = "circle"
         static let photos = "photo.on.rectangle"
         static let folder = "folder"
+        static let compressPDF = "rectangle.compress.vertical"
         static let undo = "arrow.uturn.backward"
         static let redo = "arrow.uturn.forward"
     }
@@ -804,6 +805,11 @@ enum DesignSystem {
             String(
                 localized: "progress.addingFiles", defaultValue: "Adding Files…",
                 comment: "Progress card while picked, dropped or scanned files are read")
+        }
+        static var compressing: String {
+            String(
+                localized: "progress.compressing", defaultValue: "Compressing PDF…",
+                comment: "Progress card while a PDF is compressed into Beaver's folder")
         }
         static var cancelHint: String {
             String(

@@ -92,6 +92,73 @@ struct CompressionSaveTests {
         #expect(reactor.state.canSave)
         reactor.action(.discard)
     }
+
+    @Test func compressPDFAsksBeforeSavingAndLeavesTheWorkspaceEmpty() async {
+        let folders = MockSaveLocationProvider()
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _ in Data() }
+
+        await reactor.action(.chooseCompressPDF)
+
+        #expect(reactor.state.fileImport == .compressPDF)
+        #expect(reactor.state.fileImport?.allowedContentTypes == [.pdf])
+        #expect(reactor.state.fileImport?.allowsMultipleSelection == false)
+        #expect(reactor.state.isFileImporterPresented)
+
+        await reactor.action(.didImportFiles([TestFixtures.samplePDF]))
+
+        #expect(reactor.state.items.isEmpty)
+        #expect(reactor.state.compressionPrompt?.sourcePDF == TestFixtures.samplePDF)
+        #expect(reactor.state.compressionPrompt?.selected == CompressionPreference.mode)
+        #expect(folders.requestedNames.isEmpty)
+        #expect(reactor.state.fileImport == nil)
+        #expect(!reactor.state.canEdit)
+    }
+
+    @Test func cancellingCompressPDFWritesNothing() async {
+        let folders = MockSaveLocationProvider()
+        folders.saveURL = URL(fileURLWithPath: "/tmp/beaver-tests/should-not-be-written.pdf")
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _ in
+            Issue.record("Compression ran after cancel")
+            return Data()
+        }
+        await reactor.action(.chooseCompressPDF)
+        await reactor.action(.didImportFiles([TestFixtures.samplePDF]))
+
+        reactor.action(.cancelCompression)
+
+        #expect(reactor.state.compressionPrompt == nil)
+        #expect(reactor.state.items.isEmpty)
+        #expect(folders.requestedNames.isEmpty)
+        #expect(reactor.state.exportAlert == nil)
+        #expect(reactor.state.canEdit)
+    }
+
+    @Test func confirmingCompressPDFSavesTheSourceName() async throws {
+        let previous = CompressionPreference.mode
+        defer { CompressionPreference.mode = previous }
+        let destination = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "compress-pdf-\(UUID().uuidString).pdf")
+        defer { try? FileManager.default.removeItem(at: destination) }
+        let folders = MockSaveLocationProvider()
+        folders.saveURL = destination
+        let pdf = Data("%PDF-1.4\n".utf8)
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { url, mode in
+            #expect(url == TestFixtures.samplePDF)
+            #expect(mode == .lossless)
+            return pdf
+        }
+        await reactor.action(.chooseCompressPDF)
+        await reactor.action(.didImportFiles([TestFixtures.samplePDF]))
+
+        reactor.action(.acceptCompression(.lossless))
+        await reactor.action(.confirmCompression(.lossless))
+
+        #expect(folders.requestedNames == [TestFixtures.samplePDF.lastPathComponent])
+        #expect(reactor.state.items.isEmpty)
+        #expect(reactor.state.exportAlert?.isSuccess == true)
+        #expect(reactor.state.exportAlert?.output == destination)
+        #expect(try Data(contentsOf: destination) == pdf)
+    }
 }
 
 struct CompressionSpeedTests {
