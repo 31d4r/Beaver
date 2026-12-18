@@ -14380,6 +14380,18 @@
         }
       }
     },
+    "mobile.recentExports.edit" : {
+      "comment" : "iOS: swipe action to edit an exported PDF in scan review",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
     "mobile.select" : {
       "comment" : "iOS: start choosing files in the grid",
       "extractionState" : "manual",

@@ -252,6 +252,116 @@ struct ScanReactorTests {
         #expect(reactor.state.canSave)
         reactor.action(.discard)
     }
+
+    @Test func loadingAPDFMakesOriginalFullImagePages() async throws {
+        let output = directory.appendingPathComponent("out", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let pdf = output.appendingPathComponent("Invoice.pdf")
+        try FileManager.default.copyItem(at: TestFixtures.samplePDF, to: pdf)
+        let expectedPages = try #require(CGPDFDocument(pdf as CFURL)?.numberOfPages)
+
+        let reactor = makeReactor()
+        await reactor.action(.loadPDF(pdf))
+
+        #expect(reactor.state.pages.count == expectedPages)
+        #expect(reactor.state.pages.allSatisfy { $0.filter == .original && $0.quad == .fullImage })
+        #expect(reactor.state.name == "Invoice")
+        #expect(reactor.state.currentPageID == reactor.state.pages.first?.id)
+        #expect(reactor.state.activity == nil)
+        #expect(reactor.state.errorMessage == nil)
+        reactor.action(.discard)
+    }
+
+    @Test func loadingAnUnreadablePDFShowsAnError() async {
+        let reactor = makeReactor()
+        let missing = directory.appendingPathComponent("missing.pdf")
+
+        await reactor.action(.loadPDF(missing))
+
+        #expect(reactor.state.pages.isEmpty)
+        #expect(reactor.state.errorMessage != nil)
+        #expect(reactor.state.activity == nil)
+        #expect(!reactor.state.canSave)
+    }
+
+    @Test func overwriteSaveReplacesTheSamePDF() async throws {
+        let output = directory.appendingPathComponent("out", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let pdf = output.appendingPathComponent("Invoice.pdf")
+        try FileManager.default.copyItem(at: TestFixtures.samplePDF, to: pdf)
+        let original = try Data(contentsOf: pdf)
+        let reactor = ScanReactor(
+            builder: ScanDocumentBuilder(directory: directory),
+            saveLocationProvider: saveLocation,
+            date: Date(timeIntervalSince1970: 0),
+            overwriteURL: pdf
+        )
+        await reactor.action(.loadPDF(pdf))
+        reactor.action(.setFilter(.blackAndWhite))
+
+        await reactor.action(.save)
+
+        #expect(reactor.state.savedURL == pdf)
+        #expect(saveLocation.requestedNames.isEmpty)
+        #expect(FileManager.default.fileExists(atPath: pdf.path))
+        #expect(try Data(contentsOf: pdf) != original)
+        #expect(CGPDFDocument(pdf as CFURL)?.numberOfPages == 2)
+        #expect(!reactor.state.canEdit)
+    }
+
+    @Test func overwriteSaveRenamesThePDFInTheSameFolder() async throws {
+        let output = directory.appendingPathComponent("out", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let pdf = output.appendingPathComponent("Invoice.pdf")
+        try FileManager.default.copyItem(at: TestFixtures.samplePDF, to: pdf)
+        let renamed = output.appendingPathComponent("Receipts.pdf")
+        let reactor = ScanReactor(
+            builder: ScanDocumentBuilder(directory: directory),
+            saveLocationProvider: saveLocation,
+            date: Date(timeIntervalSince1970: 0),
+            overwriteURL: pdf
+        )
+        await reactor.action(.loadPDF(pdf))
+        reactor.action(.rename("Receipts"))
+
+        await reactor.action(.save)
+
+        #expect(reactor.state.savedURL == renamed)
+        #expect(FileManager.default.fileExists(atPath: renamed.path))
+        #expect(!FileManager.default.fileExists(atPath: pdf.path))
+        #expect(CGPDFDocument(renamed as CFURL)?.numberOfPages == 2)
+    }
+
+    @Test func aFailedOverwriteKeepsTheOriginalPDF() async throws {
+        let output = directory.appendingPathComponent("out", isDirectory: true)
+        try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let pdf = output.appendingPathComponent("Invoice.pdf")
+        try FileManager.default.copyItem(at: TestFixtures.samplePDF, to: pdf)
+        let original = try Data(contentsOf: pdf)
+        let reactor = ScanReactor(
+            builder: ScanDocumentBuilder(directory: directory),
+            saveLocationProvider: saveLocation,
+            date: Date(timeIntervalSince1970: 0),
+            writePDF: { _, _, _ in
+                throw CocoaError(.fileWriteUnknown)
+            },
+            overwriteURL: pdf
+        )
+        await reactor.action(.loadPDF(pdf))
+
+        await reactor.action(.save)
+
+        #expect(reactor.state.savedURL == nil)
+        #expect(reactor.state.errorMessage == DesignSystem.Scan.saveFailed)
+        #expect(reactor.state.pages.count == 2)
+        #expect(try Data(contentsOf: pdf) == original)
+        #expect(reactor.state.canSave)
+        reactor.action(.discard)
+    }
 }
 
 /// A saved scan joins the workspace and the banner offers to share it.
