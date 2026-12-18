@@ -66,6 +66,7 @@ public struct ScanDocumentBuilder: Sendable {
         _ pages: [ScanPage],
         to url: URL,
         recognizeText: Bool = true,
+        compression: CompressionMode = .adaptive,
         onProgress: (@Sendable (Double) -> Void)? = nil
     ) async throws {
         var images: [CGImage] = []
@@ -87,7 +88,8 @@ public struct ScanDocumentBuilder: Sendable {
             }
             onProgress?(Double(index + 1) / Double(total))
         }
-        try ScanPDFWriter.write(images, text: recognizeText ? text : [], to: url)
+        try await ScanPDFWriter.write(
+            images, text: recognizeText ? text : [], to: url, compression: compression)
     }
 
     /// Deletes stored photos once the scan is saved or discarded.

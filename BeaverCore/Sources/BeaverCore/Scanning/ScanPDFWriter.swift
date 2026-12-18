@@ -46,6 +46,27 @@ public enum ScanPDFWriter {
         try (data as Data).write(to: url, options: .atomic)
     }
 
+    /// Writes pages with BACE. Falls back to `write(_:text:to:quality:)` when compression fails.
+    public static func write(
+        _ pages: [CGImage],
+        text: [RecognizedText?] = [],
+        to url: URL,
+        compression: CompressionMode
+    ) async throws {
+        do {
+            let (data, _) = try await BACEEngine().compressScanPages(pages, text: text, mode: compression)
+            try data.write(to: url, options: .atomic)
+        } catch is CancellationError {
+            throw Error.cannotCreate
+        } catch CompressionError.cancelled {
+            throw Error.cannotCreate
+        } catch CompressionError.invalidInput {
+            throw Error.noPages
+        } catch {
+            try write(pages, text: text, to: url, quality: defaultQuality)
+        }
+    }
+
     /// Paper-sized points with the image's proportions.
     public static func pageSize(for image: CGImage) -> CGSize {
         let width = CGFloat(image.width)

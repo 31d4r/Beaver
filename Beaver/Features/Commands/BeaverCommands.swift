@@ -11,6 +11,7 @@ import AppKit
 struct BeaverCommands: Commands {
     @FocusedObject private var reactor: BeaverReactor?
     @AppStorage(TextSearchablePreference.key) private var makeTextSearchable = true
+    @AppStorage(CompressionPreference.key) private var compressionModeRaw = CompressionMode.adaptive.rawValue
     #if os(macOS)
     @AppStorage(DesignSystem.Layout.thumbnailSizeKey) private var thumbnailSize = DesignSystem.Layout
         .defaultThumbnailSize
@@ -78,6 +79,16 @@ struct BeaverCommands: Commands {
         }
         #endif
 
+        CommandMenu(DesignSystem.Commands.compression) {
+            Picker(DesignSystem.Commands.compression, selection: compressionModeBinding) {
+                Text(DesignSystem.Commands.compressionLossless).tag(CompressionMode.lossless.rawValue)
+                Text(DesignSystem.Commands.compressionAdaptive).tag(CompressionMode.adaptive.rawValue)
+                Text(DesignSystem.Commands.compressionMaximum).tag(CompressionMode.maximum.rawValue)
+            }
+            .pickerStyle(.inline)
+            .accessibilityHint(DesignSystem.Commands.compressionHelp)
+        }
+
         CommandMenu(DesignSystem.Commands.menuTitle) {
             ForEach(ActionsMenu.items(for: reactor?.state)) { item in
                 if item.startsGroup { Divider() }
@@ -89,6 +100,13 @@ struct BeaverCommands: Commands {
                 .disabled(!item.isEnabled)
             }
         }
+    }
+
+    private var compressionModeBinding: Binding<String> {
+        Binding(
+            get: { compressionModeRaw },
+            set: { compressionModeRaw = $0 }
+        )
     }
 
     #if os(macOS)

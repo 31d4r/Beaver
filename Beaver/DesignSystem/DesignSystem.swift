@@ -516,6 +516,24 @@ enum DesignSystem {
                 localized: "menu.redoNamed", defaultValue: "Redo \(editName)",
                 comment: "Edit menu, e.g. Redo Rotate All")
         }
+
+        static var compression: String {
+            String(localized: "menu.compression", defaultValue: "Compression")
+        }
+        static var compressionLossless: String {
+            String(localized: "menu.compression.lossless", defaultValue: "Lossless")
+        }
+        static var compressionAdaptive: String {
+            String(localized: "menu.compression.adaptive", defaultValue: "Smart Compression")
+        }
+        static var compressionMaximum: String {
+            String(localized: "menu.compression.maximum", defaultValue: "Maximum Compression")
+        }
+        static var compressionHelp: String {
+            String(
+                localized: "menu.compression.help",
+                defaultValue: "How small exported images and scan PDFs may become.")
+        }
     }
 
     /// Tooltips. Each names the action, using the same words as its accessibility label, and
@@ -857,6 +875,14 @@ enum DesignSystem {
 
         static func imagesSaved(_ count: Int) -> String {
             String(localized: "alert.imagesSaved", defaultValue: "Saved \(count) images")
+        }
+
+        static func compressionSavings(originalBytes: Int, compressedBytes: Int) -> String {
+            guard originalBytes > 0, compressedBytes < originalBytes else { return "" }
+            let percent = Int((1.0 - Double(compressedBytes) / Double(originalBytes)) * 100)
+            return String(
+                localized: "alert.compressionSavings",
+                defaultValue: "Compressed from \(originalBytes) to \(compressedBytes) bytes (\(percent)% smaller).")
         }
 
         static var failedToSaveAnyImages: String {

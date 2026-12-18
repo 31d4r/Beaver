@@ -99,6 +99,30 @@ public struct PDFPageExporter: Sendable {
         return Self.encode(image, as: format, resolution: resolution)
     }
 
+    /// Same as `imageData(for:format:resolution:)`, then BACE may replace JPEG/PNG bytes when that
+    /// yields a smaller file that passes the quality gate. The format is never changed.
+    public func imageData(
+        for page: PDFPage,
+        format: PageExportFormat,
+        resolution: CGFloat = Self.imageResolution,
+        compression: CompressionMode
+    ) async -> Data? {
+        guard format.isImage, let image = Self.render(page, resolution: resolution) else { return nil }
+        let baseline = Self.encode(image, as: format, resolution: resolution)
+        do {
+            let (data, _) = try await BACEEngine().compressImage(
+                image, format: format, mode: compression, dpi: resolution)
+            if data.count <= (baseline?.count ?? Int.max) { return data }
+            return baseline ?? data
+        } catch is CancellationError {
+            return nil
+        } catch CompressionError.cancelled {
+            return nil
+        } catch {
+            return baseline
+        }
+    }
+
     /// Draws the page as it's shown, with its rotation and annotations, on an opaque white page.
     public static func render(_ page: PDFPage, resolution: CGFloat = imageResolution) -> CGImage? {
         let box = page.bounds(for: .cropBox)

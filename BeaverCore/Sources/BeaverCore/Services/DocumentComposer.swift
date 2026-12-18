@@ -16,6 +16,29 @@ public struct DocumentComposer: Sendable {
     }
 
     /// Every page of every readable source, in order. Images become one page each.
+    public func combine(_ sources: [ExportSource], compression: CompressionMode) async -> PDFMergeResult {
+        let combined = PDFDocument()
+        var skippedURLs: [URL] = []
+
+        for source in sources {
+            if Task.isCancelled { break }
+            guard let document = await document(for: source, compression: compression) else {
+                skippedURLs.append(source.url)
+                continue
+            }
+            for index in 0..<document.pageCount {
+                guard let page = document.page(at: index)?.copy() as? PDFPage else { continue }
+                combined.insert(page, at: combined.pageCount)
+            }
+        }
+
+        return PDFMergeResult(
+            document: combined.pageCount > 0 ? combined : nil,
+            skippedURLs: skippedURLs
+        )
+    }
+
+    /// Every page of every readable source, in order. Images become one page each.
     public func combine(_ sources: [ExportSource]) -> PDFMergeResult {
         let combined = PDFDocument()
         var skippedURLs: [URL] = []
@@ -68,6 +91,17 @@ public struct DocumentComposer: Sendable {
             return pdfService.mergePDFs(urls: [url], rotations: [rotation]).document
         case .image(let url, let rotation):
             return imageService.convertImagesToPDF(imageUrls: [url], rotations: [rotation]).document
+        }
+    }
+
+    private func document(for source: ExportSource, compression: CompressionMode) async -> PDFDocument? {
+        switch source {
+        case .pdf(let url, let rotation):
+            return pdfService.mergePDFs(urls: [url], rotations: [rotation]).document
+        case .image(let url, let rotation):
+            return await imageService.convertImagesToPDF(
+                imageUrls: [url], rotations: [rotation], recognizeText: false, compression: compression
+            ).document
         }
     }
 }

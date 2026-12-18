@@ -107,7 +107,13 @@ actor MCPDocumentTools {
             Tool(
                 name: "images_to_pdf", description: "Convert images in input order to a new PDF.",
                 inputSchema: schema(
-                    ["inputs": refsSchema, "output": referenceSchema], required: ["inputs", "output"])),
+                    [
+                        "inputs": refsSchema, "output": referenceSchema,
+                        "compression_mode": [
+                            "type": "string", "enum": ["lossless", "adaptive", "maximum"],
+                            "description": "BACE compression policy. Default adaptive.",
+                        ],
+                    ], required: ["inputs", "output"])),
             Tool(
                 name: "pdf_to_images",
                 description:
@@ -116,11 +122,15 @@ actor MCPDocumentTools {
                     [
                         "input": referenceSchema, "pages": pagesSchema,
                         "format": ["type": "string", "enum": ["png", "jpeg"]], "outputs": outputsSchema,
+                        "compression_mode": [
+                            "type": "string", "enum": ["lossless", "adaptive", "maximum"],
+                            "description": "BACE compression policy. Default adaptive.",
+                        ],
                     ], required: ["input", "pages", "format", "outputs"])),
         ]
     }
 
-    func call(_ parameters: CallTool.Parameters, gate: MCPRequestGate) -> CallTool.Result {
+    func call(_ parameters: CallTool.Parameters, gate: MCPRequestGate) async -> CallTool.Result {
         self.gate = gate
         defer {
             self.gate = nil
@@ -128,7 +138,7 @@ actor MCPDocumentTools {
         }
         do {
             try gate.check()
-            let value = try perform(parameters.name, arguments: parameters.arguments ?? [:])
+            let value = try await perform(parameters.name, arguments: parameters.arguments ?? [:])
             let data = try JSONEncoder().encode(value)
             guard let text = String(data: data, encoding: .utf8) else {
                 throw ToolError.failed("Could not encode the result.")
@@ -275,7 +285,7 @@ actor MCPDocumentTools {
         .object(["outputs": .array(refs.map(\.value)), "page_count": .int(pages)])
     }
 
-    private func perform(_ name: String, arguments: [String: Value]) throws -> Value {
+    private func perform(_ name: String, arguments: [String: Value]) async throws -> Value {
         guard let tool = Self.tools.first(where: { $0.name == name }) else {
             throw ToolError.invalid("Unknown tool.")
         }
@@ -347,7 +357,12 @@ actor MCPDocumentTools {
                 guard let bytes = inputsByURL[url] else { return nil }
                 return CGImageSourceCreateWithData(bytes as CFData, nil)
             })
-            let combined = DocumentComposer(pdfService: pdfService, imageService: imageService).combine(sources)
+            let mode = try compressionMode(arguments, allowed: name == "images_to_pdf")
+            let composer = DocumentComposer(pdfService: pdfService, imageService: imageService)
+            let combined =
+                name == "images_to_pdf"
+                ? await composer.combine(sources, compression: mode)
+                : composer.combine(sources)
             guard combined.skippedURLs.isEmpty, let document = combined.document else {
                 throw ToolError.failed("An input could not be processed.")
             }
@@ -409,6 +424,7 @@ actor MCPDocumentTools {
             guard let format = arguments["format"]?.stringValue.flatMap(PageExportFormat.init(rawValue:)),
                 format.isImage
             else { throw ToolError.invalid("Format must be png or jpeg.") }
+            let mode = try compressionMode(arguments, allowed: true)
             let prepared = try exporter.prepare(PageExportSource(url: url, pages: indexes))
             guard prepared.pages.count == indexes.count else {
                 throw ToolError.failed("Some pages could not be read.")
@@ -418,7 +434,8 @@ actor MCPDocumentTools {
             for (index, page) in prepared.pages.enumerated() {
                 do {
                     try check()
-                    guard let image = exporter.imageData(for: page.page, format: format) else {
+                    guard let image = await exporter.imageData(for: page.page, format: format, compression: mode)
+                    else {
                         throw ToolError.failed("A page could not be rendered.")
                     }
                     totalBytes += image.count
@@ -452,6 +469,15 @@ actor MCPDocumentTools {
             throw ToolError.failed("Some pages could not be processed.")
         }
         return output(try writeAll([(destination, data(extracted))]), pages: extracted.pageCount)
+    }
+
+    private func compressionMode(_ arguments: [String: Value], allowed: Bool) throws -> CompressionMode {
+        guard allowed else { return .adaptive }
+        guard let raw = arguments["compression_mode"]?.stringValue else { return .adaptive }
+        guard let mode = CompressionMode(rawValue: raw) else {
+            throw ToolError.invalid("compression_mode must be lossless, adaptive, or maximum.")
+        }
+        return mode
     }
 }
 #endif

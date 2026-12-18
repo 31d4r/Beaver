@@ -97,7 +97,8 @@ final class ScanReactor: AsyncReactor {
         self.builder = builder
         self.writePDF =
             writePDF ?? { pages, url, recognizeText in
-                try await builder.writePDF(pages, to: url, recognizeText: recognizeText)
+                try await builder.writePDF(
+                    pages, to: url, recognizeText: recognizeText, compression: CompressionPreference.mode)
             }
         self.saveLocationProvider = saveLocationProvider
         self.defaultName = ScanFileName.make(prefix: DesignSystem.Scan.namePrefix, date: date)

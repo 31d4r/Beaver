@@ -123,7 +123,8 @@ struct ExportService: ExportServiceProtocol {
         let result = await imageService.convertImagesToPDF(
             imageUrls: urls,
             rotations: rotations,
-            recognizeText: recognizeText
+            recognizeText: recognizeText,
+            compression: CompressionPreference.mode
         )
         guard !Task.isCancelled else { return .cancelled }
 
@@ -239,7 +240,10 @@ struct ExportService: ExportServiceProtocol {
             case .png, .jpeg:
                 let prepared = try pageExporter.prepare(source)
                 let (index, page) = prepared.pages[0]
-                guard let data = pageExporter.imageData(for: page, format: format) else {
+                guard
+                    let data = await pageExporter.imageData(
+                        for: page, format: format, compression: CompressionPreference.mode)
+                else {
                     throw PageExportError.renderFailed(source.url, page: index)
                 }
                 guard !Task.isCancelled else { return .cancelled }
@@ -285,22 +289,22 @@ struct ExportService: ExportServiceProtocol {
 
             for (index, page) in prepared.pages {
                 if Task.isCancelled { break }
-                // Each page's bitmap and encoder buffers go as soon as it's written.
-                autoreleasepool {
-                    guard let data = pageExporter.imageData(for: page, format: format) else {
-                        failureCount += 1
-                        return
-                    }
-                    let fileName = PDFPageExporter.imageFileName(
-                        sourceURL: source.url, pageIndex: index, format: format)
-                    let url = names.uniqueURL(for: fileName, in: directory, excluding: usedNames)
-                    usedNames.insert(url.lastPathComponent)
-                    do {
-                        try fileIOService.write(data: data, to: url)
-                        saved.append(url)
-                    } catch {
-                        failureCount += 1
-                    }
+                guard
+                    let data = await pageExporter.imageData(
+                        for: page, format: format, compression: CompressionPreference.mode)
+                else {
+                    failureCount += 1
+                    continue
+                }
+                let fileName = PDFPageExporter.imageFileName(
+                    sourceURL: source.url, pageIndex: index, format: format)
+                let url = names.uniqueURL(for: fileName, in: directory, excluding: usedNames)
+                usedNames.insert(url.lastPathComponent)
+                do {
+                    try fileIOService.write(data: data, to: url)
+                    saved.append(url)
+                } catch {
+                    failureCount += 1
                 }
             }
         }

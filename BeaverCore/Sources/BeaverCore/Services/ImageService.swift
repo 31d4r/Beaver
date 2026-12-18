@@ -18,6 +18,12 @@ public protocol ImageServiceProtocol: Sendable {
         rotations: [RotationAngle],
         recognizeText: Bool
     ) async -> ImageConversionResult
+    func convertImagesToPDF(
+        imageUrls: [URL],
+        rotations: [RotationAngle],
+        recognizeText: Bool,
+        compression: CompressionMode
+    ) async -> ImageConversionResult
     /// The image's size in pixels, upright by its EXIF orientation. `nil` when it can't be read.
     func pixelSize(for url: URL) -> CGSize?
 }
@@ -37,6 +43,17 @@ extension ImageServiceProtocol {
         // Mocks and callers that skip OCR keep the synchronous path.
         _ = recognizeText
         return convertImagesToPDF(imageUrls: imageUrls, rotations: rotations)
+    }
+
+    public func convertImagesToPDF(
+        imageUrls: [URL],
+        rotations: [RotationAngle],
+        recognizeText: Bool,
+        compression: CompressionMode
+    ) async -> ImageConversionResult {
+        _ = compression
+        return await convertImagesToPDF(
+            imageUrls: imageUrls, rotations: rotations, recognizeText: recognizeText)
     }
 }
 
@@ -109,6 +126,61 @@ public struct ImageService: ImageServiceProtocol {
             texts.append(recognized)
         }
         return convertSync(imageUrls: imageUrls, rotations: rotations, text: texts)
+    }
+
+    public func convertImagesToPDF(
+        imageUrls: [URL],
+        rotations: [RotationAngle],
+        recognizeText: Bool,
+        compression: CompressionMode
+    ) async -> ImageConversionResult {
+        if compression == .lossless {
+            return await convertImagesToPDF(
+                imageUrls: imageUrls, rotations: rotations, recognizeText: recognizeText)
+        }
+        var pages: [(image: CGImage, size: CGSize)] = []
+        var texts: [RecognizedText?] = []
+        var skippedURLs: [URL] = []
+        for (index, imageUrl) in imageUrls.enumerated() {
+            if Task.isCancelled { return ImageConversionResult(document: nil, skippedURLs: []) }
+            guard let page = fullSizePage(for: imageUrl) else {
+                skippedURLs.append(imageUrl)
+                continue
+            }
+            let rotation = rotations.indices.contains(index) ? rotations[index] : .zero
+            let image = Self.rotatedPixelImage(page.image, by: rotation) ?? page.image
+            let size = rotation.rotatedSize(page.size)
+            pages.append((image, size))
+            if recognizeText {
+                texts.append((try? await TextRecognizer.recognize(in: image)) ?? RecognizedText(runs: []))
+            } else {
+                texts.append(nil)
+            }
+        }
+        guard !pages.isEmpty else {
+            return ImageConversionResult(document: nil, skippedURLs: skippedURLs)
+        }
+        do {
+            var encoded: [(image: CGImage, size: CGSize)] = []
+            for (index, page) in pages.enumerated() {
+                if Task.isCancelled { return ImageConversionResult(document: nil, skippedURLs: []) }
+                let classification = ContentClassifier.classify(
+                    page.image, text: texts.indices.contains(index) ? texts[index] : nil)
+                let (jpegData, _) = try await RateDistortionOptimizer.compressImage(
+                    page.image, format: .jpeg, mode: compression, dpi: nil,
+                    classification: classification,
+                    referenceText: texts.indices.contains(index) ? texts[index] : nil)
+                let jpeg =
+                    ImageIOEncoder.decode(jpegData) ?? ImageIOEncoder.jpegImage(page.image, quality: 0.82)
+                    ?? page.image
+                encoded.append((jpeg, page.size))
+            }
+            let data = try PDFRasterEncoder.pdf(pages: encoded, text: recognizeText ? texts : [])
+            return ImageConversionResult(document: PDFDocument(data: data), skippedURLs: skippedURLs)
+        } catch {
+            return convertSync(
+                imageUrls: imageUrls, rotations: rotations, text: recognizeText ? texts : nil)
+        }
     }
 
     private func convertSync(
