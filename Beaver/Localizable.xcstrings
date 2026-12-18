@@ -13772,7 +13772,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adds photos, or PDFs and images from Files."
+            "value" : "Adds photos or files, or compresses a PDF into Beaver’s folder."
           }
         },
         "es" : {
@@ -14017,6 +14017,42 @@
         }
       }
     },
+    "mobile.compressPDF" : {
+      "comment" : "iOS: pick a PDF, compress it, and save it in Beaver's folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress PDF"
+          }
+        }
+      }
+    },
+    "mobile.compressPDF.failed" : {
+      "comment" : "iOS alert when a PDF can't be compressed into Beaver's folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PDF couldn't be compressed. If it's locked, unlock it and try again."
+          }
+        }
+      }
+    },
+    "mobile.compressPDF.help" : {
+      "comment" : "iOS: accessibility hint for Compress PDF",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves a smaller copy of a PDF into Beaver’s folder."
+          }
+        }
+      }
+    },
     "mobile.done" : {
       "comment" : "iOS: stop choosing files in the grid",
       "extractionState" : "manual",
@@ -14102,7 +14138,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the plus button at the bottom left if you want to scan a document, choose photos, or browse files."
+            "value" : "Tap the plus button at the bottom left if you want to scan a document, choose photos, browse files, or compress a PDF."
           }
         },
         "es" : {
@@ -18333,6 +18369,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已取消"
+          }
+        }
+      }
+    },
+    "progress.compressing" : {
+      "comment" : "Progress card while a PDF is compressed into Beaver's folder",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compressing PDF…"
           }
         }
       }

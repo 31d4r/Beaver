@@ -3,7 +3,7 @@ import BeaverCore
 import SwiftUI
 
 /// The iOS toolbar. Browsing: More and Select at the top when there is something to act on,
-/// Add (scan, photos, files) at the bottom even when the workspace is empty, and Actions beside
+/// Add (scan, photos, files, compress) at the bottom even when the workspace is empty, and Actions beside
 /// it once there are documents (see `MobileToolbarLayout`). Selecting:
 /// Select All and Done at the top, and Rotate, Actions and Remove for the chosen files at
 /// the bottom. Merge, Split, Convert and Combine stay listed when they can't run and say why.
@@ -14,6 +14,7 @@ struct MobileWorkspaceToolbar: ToolbarContent {
     @Binding var isSelecting: Bool
     let onAddPhotos: () -> Void
     let onAddFiles: () -> Void
+    let onCompressPDF: () -> Void
     let onScan: () -> Void
     let onScanFromPhoto: () -> Void
 
@@ -87,6 +88,10 @@ struct MobileWorkspaceToolbar: ToolbarContent {
             Button(action: onAddFiles) {
                 Label(DesignSystem.Mobile.browseFiles, systemImage: DesignSystem.Icons.folder)
             }
+            Button(action: onCompressPDF) {
+                Label(DesignSystem.Mobile.compressPDF, systemImage: DesignSystem.Icons.compressPDF)
+            }
+            .accessibilityHint(DesignSystem.Mobile.compressPDFHelp)
         } label: {
             Label(DesignSystem.Mobile.add, systemImage: DesignSystem.Icons.addFiles)
                 .labelStyle(.titleAndIcon)

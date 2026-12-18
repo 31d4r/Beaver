@@ -11,6 +11,8 @@ final class BeaverReactor: AsyncReactor {
     enum Action {
         /// Shows the file importer for PDFs and images.
         case chooseFiles
+        /// Shows the file importer for one PDF to compress into Beaver's folder.
+        case chooseCompressPDF
         /// Adds PDFs and images in the given order, skipping ones already listed.
         case addFiles([URL])
         /// Runs Merge, Split, Convert or Combine on `ids`, or on the targets when `ids` is nil.
@@ -103,10 +105,12 @@ final class BeaverReactor: AsyncReactor {
         let format: PageExportFormat
     }
 
-    /// Convert is waiting for a compression choice. `ids` is the same set `perform` received.
+    /// Convert, or Compress PDF, is waiting for a compression choice.
+    /// `ids` is the same set `perform` received. `sourcePDF` is set for Compress PDF.
     struct CompressionPrompt: Equatable, Sendable {
         let ids: Set<UUID>?
         var selected: CompressionMode
+        var sourcePDF: URL? = nil
     }
 
     /// The modifier keys held during a click.
@@ -151,6 +155,8 @@ final class BeaverReactor: AsyncReactor {
         case combining
         case exportingPages
         case exportingImages
+        /// Redrawing a PDF and writing the smaller copy into Beaver's folder.
+        case compressing
 
         var title: String {
             switch self {
@@ -161,6 +167,7 @@ final class BeaverReactor: AsyncReactor {
             case .combining: return DesignSystem.Progress.combining
             case .exportingPages: return DesignSystem.Progress.exportingPages
             case .exportingImages: return DesignSystem.Progress.exportingImages
+            case .compressing: return DesignSystem.Progress.compressing
             }
         }
     }
@@ -257,9 +264,15 @@ final class BeaverReactor: AsyncReactor {
 
     @Published private(set) var state: State
 
+    /// Reads one PDF and returns compressed PDF bytes. Tests pass a stand-in.
+    typealias PDFCompressor = @Sendable (URL, CompressionMode) async throws -> Data
+
     private let saveLocationProvider: SaveLocationProviding
+    /// Where Compress PDF writes: Beaver's Documents folder, the same place as scans.
+    private let documentSaveLocationProvider: SaveLocationProviding
     private let imageService: ImageServiceProtocol
     private let exportService: ExportServiceProtocol
+    private let compressPDFFile: PDFCompressor
     private let securityScopedAccess = SecurityScopedAccess()
     /// The running export, kept so Cancel can stop it.
     private var exportTask: Task<ExportAlert, Never>?
@@ -272,19 +285,28 @@ final class BeaverReactor: AsyncReactor {
 
     init(
         saveLocationProvider: SaveLocationProviding = PlatformSaveLocationService(),
+        documentSaveLocationProvider: SaveLocationProviding = PlatformSaveLocationService.forScans(),
         imageService: ImageServiceProtocol = ImageService(),
-        exportService: ExportServiceProtocol = ExportService()
+        exportService: ExportServiceProtocol = ExportService(),
+        compressPDFFile: @escaping PDFCompressor = { url, mode in
+            let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode)
+            return data
+        }
     ) {
         self.state = State()
         self.saveLocationProvider = saveLocationProvider
+        self.documentSaveLocationProvider = documentSaveLocationProvider
         self.imageService = imageService
         self.exportService = exportService
+        self.compressPDFFile = compressPDFFile
     }
 
     func action(_ action: Action) async {
         switch action {
         case .chooseFiles:
             requestFileImport(.files)
+        case .chooseCompressPDF:
+            requestFileImport(.compressPDF)
         case .addFiles(let urls):
             await addFiles(urls)
         case .perform(let documentAction, let ids):
@@ -430,6 +452,7 @@ final class BeaverReactor: AsyncReactor {
         case .cancelCompression:
             state.compressionPrompt = nil
             state.acceptedCompression = nil
+            releaseUnusedFileAccess()
         case .acceptCompression(let mode):
             guard var prompt = state.compressionPrompt else { return }
             prompt.selected = mode
@@ -560,6 +583,14 @@ final class BeaverReactor: AsyncReactor {
             securityScopedAccess.begin(urls)
             await addFiles(urls)
             releaseUnusedFileAccess()
+        case .compressPDF:
+            guard let url = urls.first else { return }
+            securityScopedAccess.begin([url])
+            state.compressionPrompt = CompressionPrompt(
+                ids: nil,
+                selected: CompressionPreference.mode,
+                sourcePDF: url
+            )
         case .splitDestination(let sources):
             guard let directory = urls.first else { return }
             await split(sources, into: directory)
@@ -714,7 +745,51 @@ final class BeaverReactor: AsyncReactor {
         }
         guard let prompt = state.acceptedCompression else { return }
         state.acceptedCompression = nil
+        if let source = prompt.sourcePDF {
+            await saveCompressedPDF(source, mode: mode)
+            return
+        }
         await export(.convert, ids: prompt.ids)
+    }
+
+    /// Redraws `source` with `mode` and writes the new PDF into Beaver's folder.
+    /// Cancel, or a save location that declines, writes nothing. The workspace list is unchanged.
+    private func saveCompressedPDF(_ source: URL, mode: CompressionMode) async {
+        let fileName = source.lastPathComponent
+        guard
+            let destination = documentSaveLocationProvider.saveLocation(
+                defaultName: fileName,
+                prompt: DesignSystem.Mobile.compressPDF
+            )
+        else {
+            releaseUnusedFileAccess()
+            return
+        }
+
+        let compress = compressPDFFile
+        await runExport(.compressing) {
+            do {
+                try Task.checkCancellation()
+                let data = try await compress(source, mode)
+                try Task.checkCancellation()
+                try data.write(to: destination, options: .atomic)
+                return ExportAlert(
+                    message: DesignSystem.Scan.saved(fileName: destination.lastPathComponent),
+                    isSuccess: true,
+                    output: destination
+                )
+            } catch is CancellationError {
+                return .cancelled
+            } catch CompressionError.cancelled {
+                return .cancelled
+            } catch {
+                return ExportAlert(message: DesignSystem.Mobile.compressPDFFailed, isSuccess: false)
+            }
+        }
+        releaseUnusedFileAccess()
+        if state.exportAlert?.isSuccess != true {
+            documentSaveLocationProvider.discardIfUnused(destination)
+        }
     }
 
     private func export(_ action: DocumentAction, ids: Set<UUID>?) async {

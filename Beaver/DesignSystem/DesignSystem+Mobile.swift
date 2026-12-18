@@ -19,6 +19,23 @@ extension DesignSystem {
                 localized: "mobile.browseFiles", defaultValue: "Browse Files",
                 comment: "iOS: add PDFs or images from the Files app")
         }
+        static var compressPDF: String {
+            String(
+                localized: "mobile.compressPDF", defaultValue: "Compress PDF",
+                comment: "iOS: pick a PDF, compress it, and save it in Beaver's folder")
+        }
+        static var compressPDFHelp: String {
+            String(
+                localized: "mobile.compressPDF.help",
+                defaultValue: "Saves a smaller copy of a PDF into Beaver’s folder.",
+                comment: "iOS: accessibility hint for Compress PDF")
+        }
+        static var compressPDFFailed: String {
+            String(
+                localized: "mobile.compressPDF.failed",
+                defaultValue: "The PDF couldn't be compressed. If it's locked, unlock it and try again.",
+                comment: "iOS alert when a PDF can't be compressed into Beaver's folder")
+        }
         static var select: String {
             String(localized: "mobile.select", defaultValue: "Select", comment: "iOS: start choosing files in the grid")
         }
@@ -45,7 +62,8 @@ extension DesignSystem {
 
         static var addHelp: String {
             String(
-                localized: "mobile.add.help", defaultValue: "Adds photos, or PDFs and images from Files.",
+                localized: "mobile.add.help",
+                defaultValue: "Adds photos or files, or compresses a PDF into Beaver’s folder.",
                 comment: "iOS: accessibility hint for the Add menu")
         }
         static var filesHelp: String {
@@ -69,7 +87,7 @@ extension DesignSystem {
             String(
                 localized: "mobile.empty.message",
                 defaultValue:
-                    "Tap the plus button at the bottom left if you want to scan a document, choose photos, or browse files.",
+                    "Tap the plus button at the bottom left if you want to scan a document, choose photos, browse files, or compress a PDF.",
                 comment: "iOS empty state message pointing at the Add button"
             )
         }

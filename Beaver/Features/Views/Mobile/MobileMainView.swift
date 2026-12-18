@@ -71,6 +71,7 @@ struct MobileMainView: View {
                         isSelecting: $isSelecting,
                         onAddPhotos: { isPhotoPickerPresented = true },
                         onAddFiles: { reactor.send(.chooseFiles) },
+                        onCompressPDF: { reactor.send(.chooseCompressPDF) },
                         onScan: startScan,
                         onScanFromPhoto: { isScanPhotoPickerPresented = true }
                     )
