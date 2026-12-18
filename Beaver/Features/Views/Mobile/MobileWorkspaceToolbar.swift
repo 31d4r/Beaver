@@ -9,6 +9,7 @@ import SwiftUI
 struct MobileWorkspaceToolbar: ToolbarContent {
     @ObservedObject var reactor: BeaverReactor
     @AppStorage(TextSearchablePreference.key) private var makeTextSearchable = true
+    @AppStorage(CompressionPreference.key) private var compressionModeRaw = CompressionMode.adaptive.rawValue
     @Binding var isSelecting: Bool
     let onAddPhotos: () -> Void
     let onAddFiles: () -> Void
@@ -155,6 +156,12 @@ struct MobileWorkspaceToolbar: ToolbarContent {
                 Label(DesignSystem.Scan.makeTextSearchable, systemImage: "text.viewfinder")
             }
             .accessibilityHint(DesignSystem.Scan.makeTextSearchableHelp)
+            Picker(DesignSystem.Commands.compression, selection: $compressionModeRaw) {
+                Text(DesignSystem.Commands.compressionLossless).tag(CompressionMode.lossless.rawValue)
+                Text(DesignSystem.Commands.compressionAdaptive).tag(CompressionMode.adaptive.rawValue)
+                Text(DesignSystem.Commands.compressionMaximum).tag(CompressionMode.maximum.rawValue)
+            }
+            .accessibilityHint(DesignSystem.Commands.compressionHelp)
         } label: {
             // Words, not an icon: iOS 26 draws bottom bar labels as their icon only, and no
             // symbol says Merge, Split, Convert and Combine.
