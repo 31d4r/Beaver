@@ -132,7 +132,7 @@ struct MobileMainView: View {
         }
         .fileImporter(
             isPresented: $isFileImporterPresented,
-            allowedContentTypes: state.fileImport?.allowedContentTypes ?? [],
+            allowedContentTypes: FileImportRequest.allowedContentTypes(for: state.fileImport),
             allowsMultipleSelection: state.fileImport?.allowsMultipleSelection ?? false,
             onCompletion: { result in
                 switch result {

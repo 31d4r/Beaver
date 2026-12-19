@@ -66,6 +66,10 @@ struct LocalizationTests {
         #expect(DesignSystem.Help.showPages == "Show Pages (⌥⌘P)")
         #expect(DesignSystem.Help.quickLook == "Quick Look (Space or ⌘Y)")
         #expect(DesignSystem.Help.deselectAll == "Deselect All (⌥⌘A)")
+        #expect(
+            DesignSystem.Help.compressPDF
+                == "Compress PDF (⌥⌘K)\nSaves a smaller copy of a chosen PDF. The original file is not changed."
+        )
         #expect(DesignSystem.Export.cancelHelp == "Stop the export (⌘.)")
         #expect(
             DesignSystem.Help.rotateMenuItem(.left, selection: true)
@@ -88,6 +92,7 @@ struct LocalizationTests {
                 DesignSystem.Help.action(.merge, .available(count: 2, selection: true))
             ),
             (DesignSystem.Actions.title(.split), DesignSystem.Help.action(.split, .unavailable(.busy))),
+            (DesignSystem.Actions.compressPDF, DesignSystem.Help.compressPDF),
             (DesignSystem.Workspace.rotateAllLeft, DesignSystem.Help.rotateMenuItem(.left, selection: false)),
             (DesignSystem.Workspace.remove, DesignSystem.Help.remove),
             (DesignSystem.Workspace.quickLook, DesignSystem.Help.quickLook),

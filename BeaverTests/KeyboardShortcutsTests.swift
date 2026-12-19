@@ -23,7 +23,8 @@ struct KeyboardShortcutsTests {
     @Test(arguments: [
         DesignSystem.Help.Shortcut.addFiles, DesignSystem.Help.Shortcut.merge,
         DesignSystem.Help.Shortcut.split, DesignSystem.Help.Shortcut.convert,
-        DesignSystem.Help.Shortcut.combine, DesignSystem.Help.Shortcut.rotateLeft,
+        DesignSystem.Help.Shortcut.combine, DesignSystem.Help.Shortcut.compressPDF,
+        DesignSystem.Help.Shortcut.rotateLeft,
         DesignSystem.Help.Shortcut.rotateRight, DesignSystem.Help.Shortcut.rotateAllLeft,
         DesignSystem.Help.Shortcut.rotateAllRight, DesignSystem.Help.Shortcut.showPages,
         DesignSystem.Help.Shortcut.quickLook, DesignSystem.Help.Shortcut.remove,
@@ -40,6 +41,7 @@ struct KeyboardShortcutsTests {
         for action in DocumentAction.allCases {
             #expect(titles.contains(DesignSystem.Actions.title(action)))
         }
+        #expect(titles.contains(DesignSystem.Actions.compressPDF))
         #expect(titles.contains(DesignSystem.Workspace.rotateSelectedLeft))
         #expect(titles.contains(DesignSystem.Workspace.rotateAllLeft))
         #expect(titles.contains(DesignSystem.Pages.showPages))

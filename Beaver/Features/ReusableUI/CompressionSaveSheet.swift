@@ -1,7 +1,7 @@
 import BeaverCore
 import SwiftUI
 
-/// Asks which compression to use before Convert or Scan writes a PDF.
+/// Asks which compression to use before Convert, Scan, or Compress PDF writes a file.
 struct CompressionSaveSheet: View {
     @State private var mode: CompressionMode
     let onCancel: () -> Void
@@ -18,6 +18,47 @@ struct CompressionSaveSheet: View {
     }
 
     var body: some View {
+        #if os(macOS)
+        macBody
+        #else
+        iosBody
+        #endif
+    }
+
+    #if os(macOS)
+    /// A compact sheet: radio buttons, the explanation, then Cancel and Save. A Form would put
+    /// the picker label in a leading column that draws outside the sheet.
+    private var macBody: some View {
+        VStack(alignment: .leading, spacing: DesignSystem.Spacing.medium) {
+            Text(DesignSystem.Commands.compressionSaveTitle)
+                .font(.headline)
+                .accessibilityAddTraits(.isHeader)
+            Picker(DesignSystem.Commands.compression, selection: $mode) {
+                ForEach(CompressionMode.allCases, id: \.self) { option in
+                    Text(DesignSystem.Commands.compressionModeName(option)).tag(option)
+                }
+            }
+            .pickerStyle(.radioGroup)
+            .labelsHidden()
+            Text(DesignSystem.Commands.compressionSaveMessage)
+                .foregroundStyle(DesignSystem.Colors.supporting)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: DesignSystem.Spacing.small) {
+                Spacer()
+                Button(DesignSystem.Export.cancel, action: onCancel)
+                    .keyboardShortcut(.cancelAction)
+                Button(DesignSystem.Commands.compressionSaveConfirm) {
+                    onSave(mode)
+                }
+                .keyboardShortcut(.defaultAction)
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(DesignSystem.Spacing.large)
+        .frame(width: Constants.macWidth)
+    }
+    #else
+    private var iosBody: some View {
         NavigationStack {
             Form {
                 Picker(DesignSystem.Commands.compression, selection: $mode) {
@@ -30,9 +71,7 @@ struct CompressionSaveSheet: View {
                     .foregroundStyle(.secondary)
             }
             .navigationTitle(DesignSystem.Commands.compressionSaveTitle)
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(DesignSystem.Export.cancel, action: onCancel)
@@ -45,11 +84,15 @@ struct CompressionSaveSheet: View {
                 }
             }
         }
-        #if os(macOS)
-        .frame(minWidth: 360, minHeight: 280)
-        #endif
     }
+    #endif
 }
+
+#if os(macOS)
+private enum Constants {
+    static let macWidth: CGFloat = 360
+}
+#endif
 
 extension View {
     func compressionSavePrompt(reactor: BeaverReactor) -> some View {
