@@ -50,7 +50,7 @@ struct MainView: View {
             .task { UITestLaunch.prepareWorkspace(reactor: reactor) }
             .fileImporter(
                 isPresented: $isFileImporterPresented,
-                allowedContentTypes: reactor.state.fileImport?.allowedContentTypes ?? [],
+                allowedContentTypes: FileImportRequest.allowedContentTypes(for: reactor.state.fileImport),
                 allowsMultipleSelection: reactor.state.fileImport?.allowsMultipleSelection ?? false,
                 onCompletion: { result in
                     switch result {

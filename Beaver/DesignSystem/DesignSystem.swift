@@ -150,6 +150,25 @@ enum DesignSystem {
     /// Merge, Split, Convert, Combine and the image exports: their names, what they'll do, and
     /// why they can't.
     enum Actions {
+        /// Pick one PDF, compress it, and save a smaller copy. The workspace list is unchanged.
+        static var compressPDF: String {
+            String(localized: "action.compressPDF", defaultValue: "Compress PDF")
+        }
+        /// The menu item: a file picker, compression choice and save panel follow.
+        static var compressPDFMenu: String {
+            String(localized: "menu.compressPDF", defaultValue: "Compress PDF…")
+        }
+        static var compressPDFHelp: String {
+            String(
+                localized: "action.compressPDF.help",
+                defaultValue: "Saves a smaller copy of a chosen PDF. The original file is not changed.")
+        }
+        static var compressPDFFailed: String {
+            String(
+                localized: "action.compressPDF.failed",
+                defaultValue: "The PDF couldn't be compressed. If it's locked, unlock it and try again.")
+        }
+
         static func title(_ action: DocumentAction) -> String {
             switch action {
             case .merge: return String(localized: "action.merge", defaultValue: "Merge PDFs")
@@ -567,6 +586,7 @@ enum DesignSystem {
             static let split = "⌥⌘S"
             static let convert = "⌥⌘I"
             static let combine = "⌥⌘C"
+            static let compressPDF = "⌥⌘K"
             static let exportPNG = "⌥⌘E"
             static let exportJPEG = "⌥⇧⌘E"
             static let exportPagesPDF = "⌘E"
@@ -617,6 +637,10 @@ enum DesignSystem {
 
         static var addFiles: String {
             withDetail(withShortcut(Workspace.addFiles, Shortcut.addFiles), Workspace.addFilesHelp)
+        }
+        static var compressPDF: String {
+            withDetail(
+                withShortcut(Actions.compressPDF, Shortcut.compressPDF), Actions.compressPDFHelp)
         }
         static var rotateLeft: String { withShortcut(Workspace.rotateLeft, Shortcut.rotateLeft) }
         static var rotateRight: String { withShortcut(Workspace.rotateRight, Shortcut.rotateRight) }
@@ -718,6 +742,7 @@ enum DesignSystem {
                 Section(
                     title: String(localized: "shortcuts.section.actions", defaultValue: "Actions"),
                     entries: DocumentAction.allCases.map { Entry(title: Actions.title($0), keys: Key.action($0)) }
+                        + [Entry(title: Actions.compressPDF, keys: Key.compressPDF)]
                 ),
                 Section(
                     title: String(localized: "shortcuts.section.arrange", defaultValue: "Arrange"),

@@ -11,7 +11,7 @@ final class BeaverReactor: AsyncReactor {
     enum Action {
         /// Shows the file importer for PDFs and images.
         case chooseFiles
-        /// Shows the file importer for one PDF to compress into Beaver's folder.
+        /// Shows the file importer for one PDF to compress and save as a smaller copy.
         case chooseCompressPDF
         /// Adds PDFs and images in the given order, skipping ones already listed.
         case addFiles([URL])
@@ -268,7 +268,7 @@ final class BeaverReactor: AsyncReactor {
     typealias PDFCompressor = @Sendable (URL, CompressionMode) async throws -> Data
 
     private let saveLocationProvider: SaveLocationProviding
-    /// Where Compress PDF writes: Beaver's Documents folder, the same place as scans.
+    /// Where Compress PDF writes: the save panel on the Mac, Beaver's Documents folder on iOS.
     private let documentSaveLocationProvider: SaveLocationProviding
     private let imageService: ImageServiceProtocol
     private let exportService: ExportServiceProtocol
@@ -752,14 +752,15 @@ final class BeaverReactor: AsyncReactor {
         await export(.convert, ids: prompt.ids)
     }
 
-    /// Redraws `source` with `mode` and writes the new PDF into Beaver's folder.
-    /// Cancel, or a save location that declines, writes nothing. The workspace list is unchanged.
+    /// Redraws `source` with `mode` and writes the new PDF. On iOS that is Beaver's folder;
+    /// on the Mac the save panel asks where. Cancel, or a save location that declines, writes
+    /// nothing. The workspace list is unchanged.
     private func saveCompressedPDF(_ source: URL, mode: CompressionMode) async {
         let fileName = source.lastPathComponent
         guard
             let destination = documentSaveLocationProvider.saveLocation(
                 defaultName: fileName,
-                prompt: DesignSystem.Mobile.compressPDF
+                prompt: DesignSystem.Actions.compressPDF
             )
         else {
             releaseUnusedFileAccess()
@@ -783,7 +784,7 @@ final class BeaverReactor: AsyncReactor {
             } catch CompressionError.cancelled {
                 return .cancelled
             } catch {
-                return ExportAlert(message: DesignSystem.Mobile.compressPDFFailed, isSuccess: false)
+                return ExportAlert(message: DesignSystem.Actions.compressPDFFailed, isSuccess: false)
             }
         }
         releaseUnusedFileAccess()

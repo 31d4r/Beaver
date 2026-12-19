@@ -2,9 +2,10 @@ import BeaverCore
 import SwiftUI
 
 /// The window toolbar, read left to right as a workflow: add and arrange, then the actions that
-/// make PDFs, each named for exactly what it does. Every button carries its title, works on the
-/// selection (or everything when nothing is selected), and explains itself when it's dimmed.
-/// Remove lives in the More menu so the destructive action is never one stray click away.
+/// make PDFs, each named for exactly what it does. Every button carries its title. Merge, Split,
+/// Convert and Combine work on the selection (or everything when nothing is selected) and explain
+/// themselves when dimmed. Compress PDF picks one PDF from disk. Remove lives in the More menu so
+/// the destructive action is never one stray click away.
 struct WorkspaceToolbar: ToolbarContent {
     @ObservedObject var reactor: BeaverReactor
 
@@ -34,7 +35,20 @@ struct WorkspaceToolbar: ToolbarContent {
             if state.hasBothKinds {
                 actionButton(.combine)
             }
+            compressPDFButton
         }
+    }
+
+    /// Picks one PDF from disk, compresses it, and saves a smaller copy. The list is unchanged.
+    private var compressPDFButton: some View {
+        Button {
+            reactor.send(.chooseCompressPDF)
+        } label: {
+            Label(DesignSystem.Actions.compressPDF, systemImage: DesignSystem.Icons.compressPDF)
+                .labelStyle(.titleAndIcon)
+        }
+        .help(DesignSystem.Help.compressPDF)
+        .disabled(!state.canEdit)
     }
 
     /// Says up front whether it turns the selection or everything; the items that can't

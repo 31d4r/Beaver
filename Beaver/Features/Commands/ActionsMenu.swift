@@ -6,7 +6,7 @@ import SwiftUI
 enum ActionsMenu {
     enum Command: CaseIterable, Sendable {
         case addFiles
-        case merge, split, convert, combine
+        case merge, split, convert, combine, compressPDF
         case exportPNG, exportJPEG
         case rotateLeft, rotateRight, rotateAllLeft, rotateAllRight
         case showPages, quickLook
@@ -47,6 +47,7 @@ enum ActionsMenu {
         case .split: return DesignSystem.Actions.menuTitle(.split)
         case .convert: return DesignSystem.Actions.menuTitle(.convert)
         case .combine: return DesignSystem.Actions.menuTitle(.combine)
+        case .compressPDF: return DesignSystem.Actions.compressPDFMenu
         case .exportPNG: return DesignSystem.Actions.menuTitle(.exportPNG)
         case .exportJPEG: return DesignSystem.Actions.menuTitle(.exportJPEG)
         case .rotateLeft: return DesignSystem.Commands.rotateLeft
@@ -67,6 +68,7 @@ enum ActionsMenu {
         case .split: return ("s", [.command, .option])
         case .convert: return ("i", [.command, .option])
         case .combine: return ("c", [.command, .option])
+        case .compressPDF: return ("k", [.command, .option])
         case .exportPNG: return ("e", [.command, .option])
         case .exportJPEG: return ("e", [.command, .option, .shift])
         case .rotateLeft: return ("l", .command)
@@ -110,7 +112,7 @@ enum ActionsMenu {
             return state.availability(of: action).isAvailable
         }
         switch command {
-        case .addFiles: return state.canEdit
+        case .addFiles, .compressPDF: return state.canEdit
         case .rotateLeft, .rotateRight: return state.canRotateSelection
         case .rotateAllLeft, .rotateAllRight: return state.canRotateAll
         case .showPages: return state.canEdit && state.showPagesTarget != nil
@@ -129,6 +131,7 @@ enum ActionsMenu {
         }
         switch command {
         case .addFiles: reactor.send(.chooseFiles)
+        case .compressPDF: reactor.send(.chooseCompressPDF)
         case .rotateLeft: reactor.action(.rotateSelection(.left))
         case .rotateRight: reactor.action(.rotateSelection(.right))
         case .rotateAllLeft: reactor.action(.rotateAll(.left))

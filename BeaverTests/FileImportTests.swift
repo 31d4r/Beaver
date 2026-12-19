@@ -120,6 +120,9 @@ struct FileImportTests {
 
     @Test func requestsDescribeTheImporter() {
         #expect(FileImportRequest.files.allowedContentTypes == [.pdf] + SupportedImageType.allUTTypes)
+        #expect(!FileImportRequest.allowedContentTypes(for: nil).isEmpty)
+        #expect(FileImportRequest.allowedContentTypes(for: nil) == FileImportRequest.files.allowedContentTypes)
+        #expect(FileImportRequest.allowedContentTypes(for: .compressPDF) == [.pdf])
         #expect(FileImportRequest.splitDestination([]).allowedContentTypes == [.folder])
         #expect(FileImportRequest.files.allowsMultipleSelection)
         #expect(!FileImportRequest.splitDestination([]).allowsMultipleSelection)

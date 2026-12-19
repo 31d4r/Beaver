@@ -236,7 +236,8 @@ struct DocumentActionTests {
 
     @Test(arguments: [
         "action.merge", "action.split", "action.convert", "action.combine",
-        "menu.merge", "menu.split", "menu.convert", "menu.combine",
+        "action.compressPDF", "action.compressPDF.help", "action.compressPDF.failed",
+        "menu.merge", "menu.split", "menu.convert", "menu.combine", "menu.compressPDF",
         "action.merge.detail.selected", "action.merge.detail.all",
         "action.split.detail.selected", "action.split.detail.all",
         "action.convert.detail.selected", "action.convert.detail.all",
@@ -263,6 +264,7 @@ struct DocumentActionTests {
         #expect(
             ActionsMenu.items(for: nil).map(\.title) == [
                 "Add Files…", "Merge PDFs…", "Split PDF…", "Convert to PDF…", "Combine into PDF…",
+                "Compress PDF…",
                 "Export as PNG…", "Export as JPEG…",
                 "Rotate Left", "Rotate Right", "Rotate All Left", "Rotate All Right",
                 "Show Pages…", "Quick Look", "Remove", "Remove All…",
@@ -277,6 +279,7 @@ struct DocumentActionTests {
             .split: DesignSystem.Help.Shortcut.split,
             .convert: DesignSystem.Help.Shortcut.convert,
             .combine: DesignSystem.Help.Shortcut.combine,
+            .compressPDF: DesignSystem.Help.Shortcut.compressPDF,
             .exportPNG: DesignSystem.Help.Shortcut.exportPNG,
             .exportJPEG: DesignSystem.Help.Shortcut.exportJPEG,
             .rotateLeft: DesignSystem.Help.Shortcut.rotateLeft,
@@ -303,6 +306,22 @@ struct DocumentActionTests {
         #expect(Set(shortcuts).count == shortcuts.count)
     }
 
+    @Test func emptyWorkspaceEnablesAddAndCompress() {
+        let enabled = Set(ActionsMenu.items(for: makeReactor().state).filter(\.isEnabled).map(\.command))
+        #expect(enabled == [.addFiles, .compressPDF])
+    }
+
+    @Test func menuCompressPDFOpensThePDFImporter() async {
+        let reactor = makeReactor()
+        ActionsMenu.perform(.compressPDF, on: reactor)
+        let deadline = ContinuousClock.now + .seconds(1)
+        while reactor.state.fileImport != .compressPDF, ContinuousClock.now < deadline {
+            await Task.yield()
+        }
+        #expect(reactor.state.fileImport == .compressPDF)
+        #expect(reactor.state.isFileImporterPresented)
+    }
+
     @Test func menuEnablesWhatApplies() async {
         let reactor = await makeMixedReactor()
         func enabled() -> Set<ActionsMenu.Command> {
@@ -311,15 +330,15 @@ struct DocumentActionTests {
 
         #expect(
             enabled() == [
-                .addFiles, .split, .combine, .exportPNG, .exportJPEG, .rotateAllLeft, .rotateAllRight, .quickLook,
-                .removeAll,
+                .addFiles, .compressPDF, .split, .combine, .exportPNG, .exportJPEG, .rotateAllLeft, .rotateAllRight,
+                .quickLook, .removeAll,
             ])
 
         reactor.action(.select(reactor.state.items[0].id, .none))
         #expect(
             enabled() == [
-                .addFiles, .split, .exportPNG, .exportJPEG, .rotateLeft, .rotateRight, .rotateAllLeft, .rotateAllRight,
-                .showPages, .quickLook, .remove, .removeAll,
+                .addFiles, .compressPDF, .split, .exportPNG, .exportJPEG, .rotateLeft, .rotateRight, .rotateAllLeft,
+                .rotateAllRight, .showPages, .quickLook, .remove, .removeAll,
             ])
     }
 
