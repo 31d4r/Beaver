@@ -61,6 +61,24 @@ struct ExportedDocumentStoreTests {
         #expect(store.loadDocuments().isEmpty)
     }
 
+    @Test func deleteRemovesTwoFilesAndPrunesEmptyExportFolder() throws {
+        let folder = documents.appendingPathComponent("export-2026-11-13_12-02-00", isDirectory: true)
+        let first = try writeFile("Page1.png", in: folder, modifiedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        let second = try writeFile("Page2.png", in: folder, modifiedAt: Date(timeIntervalSince1970: 1_700_000_100))
+
+        let loaded = store.loadDocuments()
+        let page1 = try #require(loaded.first { $0.name == "Page1.png" })
+        let page2 = try #require(loaded.first { $0.name == "Page2.png" })
+
+        try store.delete(page1)
+        try store.delete(page2)
+
+        #expect(!FileManager.default.fileExists(atPath: first.path))
+        #expect(!FileManager.default.fileExists(atPath: second.path))
+        #expect(!FileManager.default.fileExists(atPath: folder.path))
+        #expect(store.loadDocuments().isEmpty)
+    }
+
     @Test func deleteKeepsExportFolderWhenOtherFilesRemain() throws {
         let folder = documents.appendingPathComponent("export-2026-11-13_12-05-00", isDirectory: true)
         let first = try writeFile("Page1.png", in: folder, modifiedAt: Date(timeIntervalSince1970: 1_700_000_000))

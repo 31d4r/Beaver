@@ -68,4 +68,20 @@ struct MobileToolbarLayoutTests {
         #expect(MobileToolbarLayout(state).showsBottomBar)
         #expect(!MobileToolbarLayout(state).showsSelect && !MobileToolbarLayout(state).showsActionsMenu)
     }
+
+    @Test func libraryBrowseShowsSelectAndAdd() {
+        let layout = MobileLibraryToolbarLayout(isSelecting: false)
+        #expect(layout.showsSelect)
+        #expect(layout.showsAdd)
+        #expect(!layout.showsDismiss)
+        #expect(!layout.showsShareAndDelete)
+    }
+
+    @Test func librarySelectingShowsDismissShareAndDeleteWithoutAdd() {
+        let layout = MobileLibraryToolbarLayout(isSelecting: true)
+        #expect(layout.showsDismiss)
+        #expect(layout.showsShareAndDelete)
+        #expect(!layout.showsSelect)
+        #expect(!layout.showsAdd)
+    }
 }

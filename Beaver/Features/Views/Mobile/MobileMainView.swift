@@ -23,6 +23,10 @@ struct MobileMainView: View {
     @State private var scanPhotoSelection: [PhotosPickerItem] = []
     @State private var isCameraDeniedPresented = false
     @State private var exportedDocuments: [ExportedDocument] = []
+    @State private var isLibrarySelecting = false
+    @State private var selectedLibraryIDs: Set<URL> = []
+    @State private var libraryShare: LibrarySharePayload?
+    @State private var documentsPendingBulkDeletion: [ExportedDocument] = []
 
     private let exportedDocumentStore = ExportedDocumentStore()
 
@@ -66,15 +70,21 @@ struct MobileMainView: View {
                 .navigationTitle(title)
                 .navigationBarTitleDisplayMode(isSelecting ? .inline : .automatic)
                 .toolbar {
-                    MobileWorkspaceToolbar(
-                        reactor: reactor,
-                        isSelecting: $isSelecting,
-                        onAddPhotos: { isPhotoPickerPresented = true },
-                        onAddFiles: { reactor.send(.chooseFiles) },
-                        onCompressPDF: { reactor.send(.chooseCompressPDF) },
-                        onScan: startScan,
-                        onScanFromPhoto: { isScanPhotoPickerPresented = true }
-                    )
+                    if isLibraryVisible {
+                        MobileLibraryToolbar(
+                            isSelecting: $isLibrarySelecting,
+                            selectedCount: selectedLibraryIDs.count,
+                            onShare: shareSelectedLibraryDocuments,
+                            onDelete: {
+                                documentsPendingBulkDeletion = selectedLibraryDocuments
+                            }
+                        )
+                        if !isLibrarySelecting {
+                            workspaceToolbar
+                        }
+                    } else {
+                        workspaceToolbar
+                    }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { statusBar }
                 .animation(reduceMotion ? nil : .snappy, value: state.isEmpty)
@@ -118,6 +128,24 @@ struct MobileMainView: View {
             Text(DesignSystem.Scan.cameraDeniedMessage)
         }
         .quickLookPreview($quickLookURL, in: quickLookURLs)
+        .sheet(item: $libraryShare) { payload in
+            ActivityShareSheet(urls: payload.urls)
+        }
+        .alert(
+            bulkDeleteTitle,
+            isPresented: isBulkDeletePresented
+        ) {
+            Button(DesignSystem.Mobile.deleteExport, role: .destructive) {
+                let documents = documentsPendingBulkDeletion
+                documentsPendingBulkDeletion = []
+                deleteSelectedLibraryDocuments(documents)
+            }
+            Button(DesignSystem.Mobile.cancel, role: .cancel) {
+                documentsPendingBulkDeletion = []
+            }
+        } message: {
+            Text(bulkDeleteMessage)
+        }
         .sheet(isPresented: $isPagesPresented, onDismiss: { reactor.send(.didDismissPages) }) {
             if let pdf = state.pagesPDF {
                 PDFPagesView(pdf: pdf)
@@ -163,6 +191,9 @@ struct MobileMainView: View {
             if isEmpty {
                 isSelecting = false
                 reloadExportedDocuments()
+            } else {
+                isLibrarySelecting = false
+                selectedLibraryIDs = []
             }
         }
         .onChange(of: state.exportAlert) { _, alert in
@@ -172,6 +203,9 @@ struct MobileMainView: View {
         }
         .onChange(of: isSelecting) { _, selecting in
             if !selecting { reactor.action(.deselectAll) }
+        }
+        .onChange(of: isLibrarySelecting) { _, selecting in
+            if !selecting { selectedLibraryIDs = [] }
         }
         .sensoryFeedback(trigger: state.exportAlert) { _, alert in
             guard let alert else { return nil }
@@ -184,10 +218,51 @@ struct MobileMainView: View {
             let count = state.selection.count
             return count == 0 ? DesignSystem.Mobile.selectItems : DesignSystem.Mobile.selectedTitle(count)
         }
-        if state.isEmpty && !exportedDocuments.isEmpty {
+        if isLibraryVisible {
             return DesignSystem.Mobile.libraryTitle
         }
         return DesignSystem.Workspace.title
+    }
+
+    private var isLibraryVisible: Bool {
+        state.isEmpty && !exportedDocuments.isEmpty
+    }
+
+    private var selectedLibraryDocuments: [ExportedDocument] {
+        exportedDocuments.filter { selectedLibraryIDs.contains($0.id) }
+    }
+
+    private var isBulkDeletePresented: Binding<Bool> {
+        Binding(
+            get: { !documentsPendingBulkDeletion.isEmpty },
+            set: { if !$0 { documentsPendingBulkDeletion = [] } }
+        )
+    }
+
+    private var bulkDeleteTitle: String {
+        documentsPendingBulkDeletion.count == 1
+            ? DesignSystem.Mobile.deleteExportTitle
+            : DesignSystem.Mobile.deleteExportsTitle
+    }
+
+    private var bulkDeleteMessage: String {
+        if documentsPendingBulkDeletion.count == 1, let name = documentsPendingBulkDeletion.first?.name {
+            return DesignSystem.Mobile.deleteExportMessage(name)
+        }
+        return DesignSystem.Mobile.deleteExportsMessage(documentsPendingBulkDeletion.count)
+    }
+
+    @ToolbarContentBuilder
+    private var workspaceToolbar: some ToolbarContent {
+        MobileWorkspaceToolbar(
+            reactor: reactor,
+            isSelecting: $isSelecting,
+            onAddPhotos: { isPhotoPickerPresented = true },
+            onAddFiles: { reactor.send(.chooseFiles) },
+            onCompressPDF: { reactor.send(.chooseCompressPDF) },
+            onScan: startScan,
+            onScanFromPhoto: { isScanPhotoPickerPresented = true }
+        )
     }
 
     /// iPad takes PDFs and images dragged in from Files or another app.
@@ -221,6 +296,8 @@ struct MobileMainView: View {
             } else {
                 MobileLibraryView(
                     documents: exportedDocuments,
+                    isSelecting: isLibrarySelecting,
+                    selectedIDs: $selectedLibraryIDs,
                     onSelect: { document in
                         quickLookURL = document.url
                     },
@@ -243,6 +320,11 @@ struct MobileMainView: View {
 
     private func reloadExportedDocuments() {
         exportedDocuments = exportedDocumentStore.loadDocuments()
+        let validIDs = Set(exportedDocuments.map(\.id))
+        selectedLibraryIDs = selectedLibraryIDs.intersection(validIDs)
+        if exportedDocuments.isEmpty {
+            isLibrarySelecting = false
+        }
     }
 
     private func renameExportedDocument(_ document: ExportedDocument, to newName: String) {
@@ -263,12 +345,30 @@ struct MobileMainView: View {
         do {
             try exportedDocumentStore.delete(document)
             exportedDocuments.removeAll { $0.id == document.id }
+            selectedLibraryIDs.remove(document.id)
             if quickLookURL == document.url {
                 quickLookURL = nil
+            }
+            if exportedDocuments.isEmpty {
+                isLibrarySelecting = false
             }
         } catch {
             reactor.send(.showAlert(message: error.localizedDescription, success: false))
         }
+    }
+
+    private func shareSelectedLibraryDocuments() {
+        let urls = selectedLibraryDocuments.map(\.url)
+        guard !urls.isEmpty else { return }
+        libraryShare = LibrarySharePayload(urls: urls)
+    }
+
+    private func deleteSelectedLibraryDocuments(_ documents: [ExportedDocument]) {
+        for document in documents {
+            deleteExportedDocument(document)
+        }
+        isLibrarySelecting = false
+        selectedLibraryIDs = []
     }
 
     /// Adds the saved file to the workspace. Merge and Combine stop there so more files can

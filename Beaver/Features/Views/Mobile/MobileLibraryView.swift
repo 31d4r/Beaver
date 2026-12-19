@@ -6,9 +6,11 @@ import UIKit
 
 /// Saved PDFs and images in Beaver's folder, shown on the first screen when the workspace
 /// is empty. Tapping opens Quick Look; swiping left deletes or opens More, which lists Edit,
-/// Split, Merge and the other document actions.
+/// Split and the other document actions. Select chooses several files to share or delete.
 struct MobileLibraryView: View {
     let documents: [ExportedDocument]
+    let isSelecting: Bool
+    @Binding var selectedIDs: Set<URL>
     let onSelect: (ExportedDocument) -> Void
     let onRename: (ExportedDocument, String) -> Void
     let onEdit: (ExportedDocument) -> Void
@@ -45,26 +47,36 @@ struct MobileLibraryView: View {
     var body: some View {
         List {
             ForEach(documents) { document in
+                let isSelected = selectedIDs.contains(document.id)
                 Button {
-                    onSelect(document)
+                    if isSelecting {
+                        toggleSelection(document)
+                    } else {
+                        onSelect(document)
+                    }
                 } label: {
-                    ExportedDocumentRow(document: document)
+                    ExportedDocumentRow(document: document, isSelected: isSelecting && isSelected)
                 }
                 .buttonStyle(.plain)
+                .accessibilityValue(isSelecting && isSelected ? DesignSystem.Mobile.selectedBadge : "")
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button(role: .destructive) {
-                        documentPendingDeletion = document
-                    } label: {
-                        Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
-                    }
-                    Button {
-                        documentPendingActions = document
-                    } label: {
-                        Label(DesignSystem.Mobile.moreActions, systemImage: "ellipsis")
+                    if !isSelecting {
+                        Button(role: .destructive) {
+                            documentPendingDeletion = document
+                        } label: {
+                            Label(DesignSystem.Mobile.deleteExport, systemImage: "trash")
+                        }
+                        Button {
+                            documentPendingActions = document
+                        } label: {
+                            Label(DesignSystem.Mobile.moreActions, systemImage: "ellipsis")
+                        }
                     }
                 }
                 .contextMenu {
-                    actionButtons(for: document)
+                    if !isSelecting {
+                        actionButtons(for: document)
+                    }
                 }
             }
         }
@@ -78,7 +90,7 @@ struct MobileLibraryView: View {
             actionButtons(for: document)
         }
         .sheet(item: $documentPendingShare) { document in
-            ActivityShareSheet(url: document.url)
+            ActivityShareSheet(urls: [document.url])
         }
         .alert(
             DesignSystem.Mobile.renameExportTitle,
@@ -153,13 +165,26 @@ struct MobileLibraryView: View {
             Label(DesignSystem.Actions.title(action), systemImage: DesignSystem.Actions.icon(action))
         }
     }
+
+    private func toggleSelection(_ document: ExportedDocument) {
+        if selectedIDs.contains(document.id) {
+            selectedIDs.remove(document.id)
+        } else {
+            selectedIDs.insert(document.id)
+        }
+    }
 }
 
-private struct ActivityShareSheet: UIViewControllerRepresentable {
-    let url: URL
+struct LibrarySharePayload: Identifiable {
+    let id = UUID()
+    let urls: [URL]
+}
+
+struct ActivityShareSheet: UIViewControllerRepresentable {
+    let urls: [URL]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        UIActivityViewController(activityItems: urls, applicationActivities: nil)
     }
 
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
@@ -167,10 +192,11 @@ private struct ActivityShareSheet: UIViewControllerRepresentable {
 
 private struct ExportedDocumentRow: View {
     let document: ExportedDocument
+    let isSelected: Bool
 
     var body: some View {
         HStack(spacing: DesignSystem.Spacing.medium) {
-            ExportedDocumentThumbnail(document: document)
+            ExportedDocumentThumbnail(document: document, isSelected: isSelected)
                 .frame(width: Constants.thumbnailWidth, height: Constants.thumbnailHeight)
 
             VStack(alignment: .leading, spacing: Constants.metadataSpacing) {
@@ -199,6 +225,7 @@ private struct ExportedDocumentRow: View {
 
 private struct ExportedDocumentThumbnail: View {
     let document: ExportedDocument
+    let isSelected: Bool
 
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var image: CGImage?
@@ -227,6 +254,16 @@ private struct ExportedDocumentThumbnail: View {
                 Image(systemName: document.isPDF ? DesignSystem.Icons.unreadable : DesignSystem.Icons.image)
                     .font(.title3)
                     .foregroundStyle(.tertiary)
+            }
+
+            if isSelected {
+                RoundedRectangle(cornerRadius: Constants.cornerRadius, style: .continuous)
+                    .fill(.black.opacity(Constants.selectionOverlayOpacity))
+                Image(systemName: DesignSystem.Icons.selectedPage)
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, Color.accentColor)
+                    .font(.body)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -268,5 +305,6 @@ private enum Constants {
     static let metadataSpacing: CGFloat = 4
     static let detailSpacing: CGFloat = 6
     static let rowVerticalPadding: CGFloat = 4
+    static let selectionOverlayOpacity: Double = 0.4
 }
 #endif

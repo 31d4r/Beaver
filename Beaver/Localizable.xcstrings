@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "·" : {
+
+    },
     "%lld images" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11412,71 +11415,6 @@
         }
       }
     },
-    "menu.compressPDF" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "bs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komprimiraj PDF…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF komprimieren …"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compress PDF…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Comprimir PDF…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compresser le PDF…"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komprimiraj PDF…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compactar PDF…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сжать PDF…"
-          }
-        },
-        "sr-Latn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Komprimuj PDF…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "压缩 PDF…"
-          }
-        }
-      }
-    },
     "menu.compression" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11798,6 +11736,71 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最大压缩"
+          }
+        }
+      }
+    },
+    "menu.compressPDF" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "bs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komprimiraj PDF…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF komprimieren …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compress PDF…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprimir PDF…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compresser le PDF…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komprimiraj PDF…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compactar PDF…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжать PDF…"
+          }
+        },
+        "sr-Latn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komprimuj PDF…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩 PDF…"
           }
         }
       }
@@ -14513,6 +14516,30 @@
         }
       }
     },
+    "mobile.library.delete.help" : {
+      "comment" : "iOS: accessibility hint for deleting selected Library files",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Permanently delete the selected files from Beaver’s folder"
+          }
+        }
+      }
+    },
+    "mobile.library.dismiss.help" : {
+      "comment" : "iOS: accessibility hint for closing Library selection",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stop choosing files"
+          }
+        }
+      }
+    },
     "mobile.library.more" : {
       "comment" : "iOS: swipe action that opens Edit, Split, Merge and other document actions",
       "extractionState" : "manual",
@@ -14521,6 +14548,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More"
+          }
+        }
+      }
+    },
+    "mobile.library.select.help" : {
+      "comment" : "iOS: accessibility hint for Select on the Library list",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose files to share or delete from Beaver’s folder"
+          }
+        }
+      }
+    },
+    "mobile.library.share.help" : {
+      "comment" : "iOS: accessibility hint for sharing selected Library files",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Send the selected files with AirDrop, Mail, Messages and more"
           }
         }
       }
@@ -14941,6 +14992,30 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Delete Document?"
+          }
+        }
+      }
+    },
+    "mobile.recentExports.deleteMany.message" : {
+      "comment" : "iOS: confirmation alert message when deleting several exported documents",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%lld documents will be permanently deleted from Beaver’s folder."
+          }
+        }
+      }
+    },
+    "mobile.recentExports.deleteMany.title" : {
+      "comment" : "iOS: confirmation alert title when deleting several exported documents",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete Documents?"
           }
         }
       }

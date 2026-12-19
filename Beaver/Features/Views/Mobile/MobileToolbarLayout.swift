@@ -29,3 +29,22 @@ struct MobileToolbarLayout: Equatable {
         )
     }
 }
+
+/// Which Library toolbar controls to show. Kept out of the view, and built on macOS too,
+/// so the tests cover it.
+///
+/// Browse: Select at the top and Add in the workspace toolbar. Selecting: X at the top,
+/// Share and Delete at the bottom, and Add hidden.
+struct MobileLibraryToolbarLayout: Equatable {
+    var showsSelect: Bool
+    var showsDismiss: Bool
+    var showsShareAndDelete: Bool
+    var showsAdd: Bool
+
+    init(isSelecting: Bool) {
+        showsSelect = !isSelecting
+        showsDismiss = isSelecting
+        showsShareAndDelete = isSelecting
+        showsAdd = !isSelecting
+    }
+}

@@ -161,6 +161,48 @@ extension DesignSystem {
                 comment: "iOS: swipe action that opens Edit, Split, Merge and other document actions"
             )
         }
+        static var librarySelectHelp: String {
+            String(
+                localized: "mobile.library.select.help",
+                defaultValue: "Choose files to share or delete from Beaver’s folder",
+                comment: "iOS: accessibility hint for Select on the Library list"
+            )
+        }
+        static var libraryDismissHelp: String {
+            String(
+                localized: "mobile.library.dismiss.help",
+                defaultValue: "Stop choosing files",
+                comment: "iOS: accessibility hint for closing Library selection"
+            )
+        }
+        static var libraryShareHelp: String {
+            String(
+                localized: "mobile.library.share.help",
+                defaultValue: "Send the selected files with AirDrop, Mail, Messages and more",
+                comment: "iOS: accessibility hint for sharing selected Library files"
+            )
+        }
+        static var libraryDeleteHelp: String {
+            String(
+                localized: "mobile.library.delete.help",
+                defaultValue: "Permanently delete the selected files from Beaver’s folder",
+                comment: "iOS: accessibility hint for deleting selected Library files"
+            )
+        }
+        static var deleteExportsTitle: String {
+            String(
+                localized: "mobile.recentExports.deleteMany.title",
+                defaultValue: "Delete Documents?",
+                comment: "iOS: confirmation alert title when deleting several exported documents"
+            )
+        }
+        static func deleteExportsMessage(_ count: Int) -> String {
+            String(
+                localized: "mobile.recentExports.deleteMany.message",
+                defaultValue: "\(count) documents will be permanently deleted from Beaver’s folder.",
+                comment: "iOS: confirmation alert message when deleting several exported documents"
+            )
+        }
         static var deleteExport: String {
             String(
                 localized: "mobile.recentExports.delete", defaultValue: "Delete",
