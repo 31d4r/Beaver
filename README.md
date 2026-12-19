@@ -4,7 +4,7 @@
   <img src="Images/header-5244x2950.png" alt="Beaver" />
 </p>
 
-Beaver is an open-source app for working with PDF files on Mac, iPhone and iPad. You can turn photos and scans into a PDF, split a PDF into separate documents, merge several PDFs into one, pull selected pages out as their own PDF, or save pages as PNG or JPEG images, which is useful when you only need one page, or a picture to send in Messages. On iPhone and iPad you can also scan paper with the camera.
+Beaver is an open-source app for working with PDF files on Mac, iPhone and iPad. You can turn photos and scans into a PDF, split a PDF into separate documents, merge several PDFs into one, pull selected pages out as their own PDF, compress a PDF into a smaller copy, or save pages as PNG or JPEG images, which is useful when you only need one page, or a picture to send in Messages. On iPhone and iPad you can also scan paper with the camera.
 
 Local processing -> Beaver processes documents on your Mac, iPhone, or iPad. External MCP clients may handle returned data according to their own privacy policies.
 
@@ -15,6 +15,8 @@ Local processing -> Beaver processes documents on your Mac, iPhone, or iPad. Ext
 - Merge multiple PDFs into one
 - Export selected pages as a new PDF: extract one page, or several, without splitting the whole file
 - Export pages as PNG or JPEG images (one file per page): PNG for sharp text, JPEG for smaller files
+- Compress a PDF into a smaller copy without changing the original
+- BACE (Beaver Adaptive Compression Engine): local, content-aware compression for scans, image-to-PDF, Compress PDF, and PNG/JPEG page export. Modes: Lossless, Smart Compression (default), and Maximum Compression. Details: [docs/BACE.md](docs/BACE.md)
 - iPhone and iPad: add photos in the order you pick them, PDFs and images from Files, or files
   dragged in on iPad
 - iPhone and iPad: scan paper with the document camera, or find and flatten the page in a photo
@@ -81,7 +83,8 @@ MCP Settings. Wait for the agent to verify each directory; remove and add it aga
 if access becomes unavailable. The `list_authorized_directories` tool reports access
 status and directory identifiers. `list_files` and `get_pdf_info` inspect files;
 `merge_pdfs`, `split_pdf`, `extract_pages`, `rotate_pages`, `reorder_pages`,
-`images_to_pdf`, and `pdf_to_images` create new files. Paths must name direct children
+`images_to_pdf`, and `pdf_to_images` create new files. `images_to_pdf` and `pdf_to_images`
+accept optional `compression_mode`. Paths must name direct children
 of an authorized directory; authorize subdirectories separately. Symbolic links and
 hard-linked inputs are rejected. Outputs must be explicit and must not already exist.
 Page numbers start at 1. Limits include 16 inputs, 200 pages,
