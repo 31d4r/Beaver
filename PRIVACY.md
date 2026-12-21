@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: December 2, 2026
+Last updated: December 21, 2026
 
 Beaver is a PDF app for iPhone, iPad, and Mac, made by Eldar Tutnjic. This policy explains how Beaver handles your information.
 
@@ -22,6 +22,8 @@ Beaver works on your device. Files you open, photos you pick, and pages you scan
 
 Beaver processes documents locally and does not upload them to the developer. On macOS, the optional MCP server listens only on localhost. An authorized MCP client can request file information and document operations in directories you select. That client may handle or transmit returned data according to its own privacy policy.
 
+The Share Extension copies PDFs and images you choose into Beaver’s App Group container on the device. Shortcuts actions also run on the device and write new files. Beaver does not upload those files.
+
 ## Permissions Beaver may use
 
 Beaver only asks for access when you choose a feature that needs it:
@@ -39,6 +41,8 @@ Beaver may save settings on your device, such as options you choose in the app. 
 ## Sharing and other apps
 
 If you share a file through the system share sheet, Messages, Mail, Files, or another app, that sharing is something you start. Those apps and services have their own privacy policies. Beaver does not send the file to us.
+
+If another app shares PDFs or images to Beaver, Beaver copies those files on the device and opens them in the workspace. Shortcuts can pass result files to another app when you choose that. Beaver does not send the files to the developer.
 
 ## Third parties
 
