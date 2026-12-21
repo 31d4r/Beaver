@@ -6,14 +6,14 @@ enum BACELimits {
     static let maxPixelCount = 80_000_000
 }
 
-public struct LumaImage: Sendable {
-    public let width: Int
-    public let height: Int
-    public let pixels: [UInt8]
-    public let hasAlpha: Bool
-    public let transparentCount: Int
+struct LumaImage: Sendable {
+    let width: Int
+    let height: Int
+    let pixels: [UInt8]
+    let hasAlpha: Bool
+    let transparentCount: Int
 
-    public init(width: Int, height: Int, pixels: [UInt8], hasAlpha: Bool, transparentCount: Int) {
+    init(width: Int, height: Int, pixels: [UInt8], hasAlpha: Bool, transparentCount: Int) {
         self.width = width
         self.height = height
         self.pixels = pixels
@@ -27,7 +27,7 @@ public struct LumaImage: Sendable {
         pixels[y * width + x]
     }
 
-    public static func make(from image: CGImage, maxSide: Int? = nil) -> LumaImage? {
+    static func make(from image: CGImage, maxSide: Int? = nil) -> LumaImage? {
         let sourceWidth = image.width
         let sourceHeight = image.height
         guard sourceWidth > 0, sourceHeight > 0 else { return nil }

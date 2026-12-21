@@ -3,17 +3,17 @@ import Foundation
 
 /// Structural Similarity Index on Rec.709-style luma in sRGB-drawn DeviceGray, 8-bit, L = 255.
 /// Uses 8×8 windows with a uniform kernel (Wang et al., SSIM).
-public enum SSIMCalculator {
-    public static let windowSize = 8
-    public static let k1 = 0.01
-    public static let k2 = 0.03
-    public static let dynamicRange = 255.0
+enum SSIMCalculator {
+    static let windowSize = 8
+    static let k1 = 0.01
+    static let k2 = 0.03
+    static let dynamicRange = 255.0
 
-    public static func score(reference: CGImage, distorted: CGImage) -> Double? {
+    static func score(reference: CGImage, distorted: CGImage) -> Double? {
         score(reference: reference, distorted: distorted, maxSide: nil)
     }
 
-    public static func score(reference: CGImage, distorted: CGImage, maxSide: Int?) -> Double? {
+    static func score(reference: CGImage, distorted: CGImage, maxSide: Int?) -> Double? {
         guard let a = LumaImage.make(from: reference, maxSide: maxSide),
             let b = LumaImage.make(from: distorted, maxSide: maxSide)
         else { return nil }
@@ -77,7 +77,7 @@ public enum SSIMCalculator {
         return min(1, max(0, sum / Double(windows)))
     }
 
-    public static func regionalScore(
+    static func regionalScore(
         reference: CGImage,
         distorted: CGImage,
         regions: [CGRect]
@@ -85,7 +85,7 @@ public enum SSIMCalculator {
         regionalScore(reference: reference, distorted: distorted, regions: regions, maxSide: nil)
     }
 
-    public static func regionalScore(
+    static func regionalScore(
         reference: CGImage,
         distorted: CGImage,
         regions: [CGRect],

@@ -1,6 +1,7 @@
-import BeaverCore
 import CoreGraphics
 import Testing
+
+@testable import BeaverCore
 
 struct BACEBenchmarkTests {
     @Test func recordsMeasuredJPEGAdaptiveRun() async throws {

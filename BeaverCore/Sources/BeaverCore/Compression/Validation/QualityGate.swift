@@ -39,9 +39,9 @@ public struct QualityReport: Sendable, Equatable {
     }
 }
 
-public enum QualityGate {
+enum QualityGate {
     /// Every applicable constraint must pass. Unknown OCR on text-like pages is not success.
-    public static func evaluate(
+    static func evaluate(
         report: inout QualityReport,
         policy: CompressionPolicy,
         isTextLike: Bool,

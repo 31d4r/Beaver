@@ -2,12 +2,12 @@ import CoreGraphics
 import Foundation
 
 /// Cosine similarity of Sobel gradient magnitudes. Sensitive to blur, edge shift, and thin-line loss.
-public enum EdgeSimilarity {
-    public static func score(reference: CGImage, distorted: CGImage) -> Double? {
+enum EdgeSimilarity {
+    static func score(reference: CGImage, distorted: CGImage) -> Double? {
         score(reference: reference, distorted: distorted, maxSide: nil)
     }
 
-    public static func score(reference: CGImage, distorted: CGImage, maxSide: Int?) -> Double? {
+    static func score(reference: CGImage, distorted: CGImage, maxSide: Int?) -> Double? {
         guard let a = LumaImage.make(from: reference, maxSide: maxSide),
             let b = LumaImage.make(from: distorted, maxSide: maxSide)
         else { return nil }

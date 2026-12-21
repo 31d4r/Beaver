@@ -1,31 +1,31 @@
 import CoreGraphics
 import Foundation
 
-public struct ConnectedComponent: Sendable, Equatable {
-    public let label: Int
-    public let minX: Int
-    public let minY: Int
-    public let maxX: Int
-    public let maxY: Int
-    public let area: Int
+struct ConnectedComponent: Sendable, Equatable {
+    let label: Int
+    let minX: Int
+    let minY: Int
+    let maxX: Int
+    let maxY: Int
+    let area: Int
 
-    public var width: Int { maxX - minX + 1 }
-    public var height: Int { maxY - minY + 1 }
-    public var aspectRatio: Double {
+    var width: Int { maxX - minX + 1 }
+    var height: Int { maxY - minY + 1 }
+    var aspectRatio: Double {
         height == 0 ? 0 : Double(width) / Double(height)
     }
-    public var fillRatio: Double {
+    var fillRatio: Double {
         let box = width * height
         return box == 0 ? 0 : Double(area) / Double(box)
     }
-    public var bounds: CGRect {
+    var bounds: CGRect {
         CGRect(x: minX, y: minY, width: width, height: height)
     }
 }
 
-public enum ConnectedComponents {
+enum ConnectedComponents {
     /// 8-connected two-pass Union-Find. Foreground is 1.
-    public static func label(_ mask: BinaryMask) -> [ConnectedComponent] {
+    static func label(_ mask: BinaryMask) -> [ConnectedComponent] {
         let w = mask.width
         let h = mask.height
         guard w > 0, h > 0, mask.pixels.count == w * h else { return [] }

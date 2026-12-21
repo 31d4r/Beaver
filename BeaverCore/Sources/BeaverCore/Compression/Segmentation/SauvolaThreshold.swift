@@ -1,36 +1,36 @@
 import Foundation
 
-public struct SauvolaConfiguration: Sendable, Equatable {
-    public var windowSize: Int
-    public var k: Double
-    public var dynamicRange: Double
+struct SauvolaConfiguration: Sendable, Equatable {
+    var windowSize: Int
+    var k: Double
+    var dynamicRange: Double
 
-    public init(windowSize: Int = 31, k: Double = 0.2, dynamicRange: Double = 128) {
+    init(windowSize: Int = 31, k: Double = 0.2, dynamicRange: Double = 128) {
         self.windowSize = max(3, windowSize | 1)
         self.k = k
         self.dynamicRange = max(1, dynamicRange)
     }
 }
 
-public struct BinaryMask: Sendable, Equatable {
-    public let width: Int
-    public let height: Int
+struct BinaryMask: Sendable, Equatable {
+    let width: Int
+    let height: Int
     /// 1 = foreground, 0 = background.
-    public var pixels: [UInt8]
+    var pixels: [UInt8]
 
-    public init(width: Int, height: Int, pixels: [UInt8]) {
+    init(width: Int, height: Int, pixels: [UInt8]) {
         self.width = width
         self.height = height
         self.pixels = pixels
     }
 
-    public func inverted() -> BinaryMask {
+    func inverted() -> BinaryMask {
         BinaryMask(width: width, height: height, pixels: pixels.map { $0 == 0 ? 1 : 0 })
     }
 }
 
-public enum SauvolaThreshold {
-    public static func binarize(
+enum SauvolaThreshold {
+    static func binarize(
         _ luma: LumaImage,
         configuration: SauvolaConfiguration = SauvolaConfiguration()
     ) -> BinaryMask {

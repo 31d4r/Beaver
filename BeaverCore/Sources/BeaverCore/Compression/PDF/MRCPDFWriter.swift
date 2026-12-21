@@ -3,8 +3,8 @@ import Foundation
 
 /// MRC-inspired page: JPEG background plus masked foreground drawn in a standard CG PDF.
 /// This is not ITU-T T.44.
-public enum MRCPDFWriter {
-    public static func pagePDF(
+enum MRCPDFWriter {
+    static func pagePDF(
         layers: MRCLayers,
         pageSize: CGSize,
         backgroundJPEGQuality: Double,

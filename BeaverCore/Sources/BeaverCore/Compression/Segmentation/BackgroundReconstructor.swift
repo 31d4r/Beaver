@@ -1,8 +1,8 @@
 import Foundation
 
-public enum BackgroundReconstructor {
+enum BackgroundReconstructor {
     /// Fills foreground pixels with the mean of nearby background samples using integral images.
-    public static func reconstruct(luma: LumaImage, mask: BinaryMask, radius: Int = 12) -> [UInt8] {
+    static func reconstruct(luma: LumaImage, mask: BinaryMask, radius: Int = 12) -> [UInt8] {
         precondition(luma.width == mask.width && luma.height == mask.height)
         var background = luma.pixels
         let w = luma.width

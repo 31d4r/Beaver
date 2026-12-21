@@ -1,4 +1,3 @@
-import BeaverCore
 import CoreGraphics
 import Foundation
 import ImageIO

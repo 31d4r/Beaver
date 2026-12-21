@@ -1,24 +1,24 @@
 import Foundation
 
 /// Centralized quality thresholds. Values are experimental starting points, not calibrated optima.
-public struct CompressionPolicy: Sendable, Equatable {
-    public var minGlobalSSIM: Double
-    public var minTextSSIM: Double
-    public var minEdgeSimilarity: Double
-    public var maxCharacterErrorRate: Double
-    public var allowMRC: Bool
-    public var allowDownsampling: Bool
-    public var allowLossyJPEG: Bool
-    public var jpegQualities: [Double]
-    public var backgroundDPICandidates: [Double]
-    public var maxCandidates: Int
-    public var requirePixelEquality: Bool
+struct CompressionPolicy: Sendable, Equatable {
+    var minGlobalSSIM: Double
+    var minTextSSIM: Double
+    var minEdgeSimilarity: Double
+    var maxCharacterErrorRate: Double
+    var allowMRC: Bool
+    var allowDownsampling: Bool
+    var allowLossyJPEG: Bool
+    var jpegQualities: [Double]
+    var backgroundDPICandidates: [Double]
+    var maxCandidates: Int
+    var requirePixelEquality: Bool
     /// When OCR cannot run on a text-like page, reject the candidate instead of treating it as safe.
-    public var rejectWhenOCRUnavailableOnText: Bool
+    var rejectWhenOCRUnavailableOnText: Bool
     /// Longest side used for SSIM, edge, and regional checks. Encoding stays at full resolution.
-    public var validationMaxSide: Int
+    var validationMaxSide: Int
 
-    public init(
+    init(
         minGlobalSSIM: Double,
         minTextSSIM: Double,
         minEdgeSimilarity: Double,
@@ -48,7 +48,7 @@ public struct CompressionPolicy: Sendable, Equatable {
         self.validationMaxSide = validationMaxSide
     }
 
-    public static let lossless = CompressionPolicy(
+    static let lossless = CompressionPolicy(
         minGlobalSSIM: 1.0,
         minTextSSIM: 1.0,
         minEdgeSimilarity: 1.0,
@@ -64,7 +64,7 @@ public struct CompressionPolicy: Sendable, Equatable {
         validationMaxSide: 1024
     )
 
-    public static let adaptive = CompressionPolicy(
+    static let adaptive = CompressionPolicy(
         minGlobalSSIM: 0.97,
         minTextSSIM: 0.98,
         minEdgeSimilarity: 0.95,
@@ -80,7 +80,7 @@ public struct CompressionPolicy: Sendable, Equatable {
         validationMaxSide: 1024
     )
 
-    public static let maximum = CompressionPolicy(
+    static let maximum = CompressionPolicy(
         minGlobalSSIM: 0.93,
         minTextSSIM: 0.96,
         minEdgeSimilarity: 0.90,
@@ -96,7 +96,7 @@ public struct CompressionPolicy: Sendable, Equatable {
         validationMaxSide: 1024
     )
 
-    public static func policy(for mode: CompressionMode) -> CompressionPolicy {
+    static func policy(for mode: CompressionMode) -> CompressionPolicy {
         switch mode {
         case .lossless: return .lossless
         case .adaptive: return .adaptive

@@ -2,25 +2,25 @@ import CoreGraphics
 import Foundation
 
 /// Records measured compression outcomes. Callers must fill values from real runs.
-public struct BACEBenchmarkRecord: Sendable, Equatable {
-    public var category: String
-    public var referenceBytes: Int
-    public var exportedBytes: Int
-    public var duration: Duration
-    public var globalSSIM: Double?
-    public var edgeSimilarity: Double?
-    public var characterErrorRate: Double?
-    public var candidateCount: Int
-    public var codec: String
-    public var usedMRC: Bool
-    public var usedFallback: Bool
+struct BACEBenchmarkRecord: Sendable, Equatable {
+    var category: String
+    var referenceBytes: Int
+    var exportedBytes: Int
+    var duration: Duration
+    var globalSSIM: Double?
+    var edgeSimilarity: Double?
+    var characterErrorRate: Double?
+    var candidateCount: Int
+    var codec: String
+    var usedMRC: Bool
+    var usedFallback: Bool
 
-    public var ratio: Double {
+    var ratio: Double {
         guard referenceBytes > 0 else { return 0 }
         return Double(exportedBytes) / Double(referenceBytes)
     }
 
-    public init(
+    init(
         category: String,
         referenceBytes: Int,
         exportedBytes: Int,
@@ -47,8 +47,8 @@ public struct BACEBenchmarkRecord: Sendable, Equatable {
     }
 }
 
-public enum BACEBenchmark {
-    public static func measure(
+enum BACEBenchmark {
+    static func measure(
         category: String,
         image: CGImage,
         format: PageExportFormat,

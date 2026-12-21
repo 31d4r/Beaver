@@ -10,6 +10,10 @@ Local, content-aware compression for Beaver image and raster PDF exports. Export
 
 Thresholds live in `CompressionPolicy`. They are experimental starting values.
 
+## Public library
+
+Apps that embed BeaverCore should call `BeaverPDF`. Compression internals such as SSIM, Sauvola, and MRC helpers are not part of that facade.
+
 ## Integration
 
 - PDF page PNG/JPEG: `PDFPageExporter.imageData(..., compression:)`
