@@ -27,6 +27,8 @@
 		F10000000000000000000005 /* Launch agent plist in Embed Launch Agents */ = {isa = PBXBuildFile; fileRef = F10000000000000000000006 /* com.eldartutnjic.PDFHub.mcp.plist */; platformFilter = macos; };
 		B3A0C0DE2E00000000000001 /* BeaverCore in Frameworks */ = {isa = PBXBuildFile; productRef = B3A0C0DE2E00000000000002 /* BeaverCore */; };
 		CE22519C2D848668003F6736 /* AsyncReactor in Frameworks */ = {isa = PBXBuildFile; productRef = CE22519B2D848668003F6736 /* AsyncReactor */; };
+		A20000000000000000000001 /* BeaverShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* BeaverShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A20000000000000000000003 /* BeaverCore in Frameworks */ = {isa = PBXBuildFile; productRef = A20000000000000000000004 /* BeaverCore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +45,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = CE2251872D848628003F6736;
 			remoteInfo = Beaver;
+		};
+		A20000000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = CE2251802D848628003F6736 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A20000000000000000000009;
+			remoteInfo = BeaverShare;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -61,6 +70,7 @@
 		A1B2C3D42D848628003F6701 /* BeaverTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeaverTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE2251882D848628003F6736 /* Beaver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Beaver.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B4A0UITEST00000000000001 /* BeaverUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BeaverUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000002 /* BeaverShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BeaverShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -69,8 +79,18 @@
 			membershipExceptions = (
 				"Info-iOS.plist",
 				Info.plist,
+				"Beaver-iOS.entitlements",
+				Beaver.entitlements,
 			);
 			target = CE2251872D848628003F6736 /* Beaver */;
+		};
+		A20000000000000000000008 /* Exceptions for "BeaverShare" folder in "BeaverShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+				BeaverShare.entitlements,
+			);
+			target = A20000000000000000000009 /* BeaverShare */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -93,11 +113,30 @@
 			path = BeaverUITests;
 			sourceTree = "<group>";
 		};
+		A20000000000000000000007 /* BeaverShare */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A20000000000000000000008 /* Exceptions for "BeaverShare" folder in "BeaverShare" target */,
+			);
+			path = BeaverShare;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		F10000000000000000000009 /* Embed Helper Tools */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Library/LoginItems; dstSubfolderSpec = 1; files = (F10000000000000000000003 /* BeaverMCPAgent in Embed Helper Tools */, ); name = "Embed Helper Tools"; runOnlyForDeploymentPostprocessing = 0; };
 		F1000000000000000000000A /* Embed Launch Agents */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Library/LaunchAgents; dstSubfolderSpec = 1; files = (F10000000000000000000005 /* Launch agent plist in Embed Launch Agents */, ); name = "Embed Launch Agents"; runOnlyForDeploymentPostprocessing = 0; };
+		A2000000000000000000000A /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A20000000000000000000001 /* BeaverShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -125,6 +164,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A2000000000000000000000B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000000000000000000003 /* BeaverCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -133,6 +180,7 @@
 			isa = PBXGroup;
 			children = (
 				CECDD78E2D8AE8F700FE7AD7 /* Beaver */,
+				A20000000000000000000007 /* BeaverShare */,
 				F1000000000000000000000C /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6706 /* BeaverTests */,
 				B4A0UITEST00000000000006 /* BeaverUITests */,
@@ -144,6 +192,7 @@
 			isa = PBXGroup;
 			children = (
 				CE2251882D848628003F6736 /* Beaver.app */,
+				A20000000000000000000002 /* BeaverShare.appex */,
 				F10000000000000000000004 /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6701 /* BeaverTests.xctest */,
 				B4A0UITEST00000000000001 /* BeaverUITests.xctest */,
@@ -198,10 +247,12 @@
 				CE2251862D848628003F6736 /* Resources */,
 				F10000000000000000000009 /* Embed Helper Tools */,
 				F1000000000000000000000A /* Embed Launch Agents */,
+				A2000000000000000000000A /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A2000000000000000000000C /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				CECDD78E2D8AE8F700FE7AD7 /* Beaver */,
@@ -238,6 +289,29 @@
 			productReference = B4A0UITEST00000000000001 /* BeaverUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A20000000000000000000009 /* BeaverShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A2000000000000000000000D /* Build configuration list for PBXNativeTarget "BeaverShare" */;
+			buildPhases = (
+				A2000000000000000000000E /* Sources */,
+				A2000000000000000000000B /* Frameworks */,
+				A2000000000000000000000F /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A20000000000000000000007 /* BeaverShare */,
+			);
+			name = BeaverShare;
+			packageProductDependencies = (
+				A20000000000000000000004 /* BeaverCore */,
+			);
+			productName = BeaverShare;
+			productReference = A20000000000000000000002 /* BeaverShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -257,6 +331,9 @@
 						TestTargetID = CE2251872D848628003F6736;
 					};
 					CE2251872D848628003F6736 = {
+						CreatedOnToolsVersion = 16.1;
+					};
+					A20000000000000000000009 = {
 						CreatedOnToolsVersion = 16.1;
 					};
 				};
@@ -294,6 +371,7 @@
 				F10000000000000000000008 /* BeaverMCPAgent */,
 				A1B2C3D42D848628003F6702 /* BeaverTests */,
 				B4A0UITEST00000000000002 /* BeaverUITests */,
+				A20000000000000000000009 /* BeaverShare */,
 			);
 		};
 /* End PBXProject section */
@@ -315,6 +393,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B4A0UITEST00000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A2000000000000000000000F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -350,6 +435,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A2000000000000000000000E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -362,6 +454,11 @@
 			isa = PBXTargetDependency;
 			target = CE2251872D848628003F6736 /* Beaver */;
 			targetProxy = B4A0UITEST00000000000008 /* PBXContainerItemProxy */;
+		};
+		A2000000000000000000000C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A20000000000000000000009 /* BeaverShare */;
+			targetProxy = A20000000000000000000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -550,6 +647,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Beaver/Beaver.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = Beaver/Beaver-iOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
@@ -601,6 +699,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = Beaver/Beaver.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = Beaver/Beaver-iOS.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 2;
@@ -694,6 +793,66 @@
 			};
 			name = Release;
 		};
+		A20000000000000000000011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BeaverShare/BeaverShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BeaverShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Beaver;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.eldartutnjic.PDFHub.BeaverShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A20000000000000000000012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = BeaverShare/BeaverShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BeaverShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Beaver;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.eldartutnjic.PDFHub.BeaverShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -734,6 +893,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A2000000000000000000000D /* Build configuration list for PBXNativeTarget "BeaverShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A20000000000000000000011 /* Debug */,
+				A20000000000000000000012 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -768,6 +936,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CE22519A2D848668003F6736 /* XCRemoteSwiftPackageReference "AsyncReactor" */;
 			productName = AsyncReactor;
+		};
+		A20000000000000000000004 /* BeaverCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BeaverCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

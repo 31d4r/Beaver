@@ -181,10 +181,24 @@ struct MobileMainView: View {
                 scanRequest = ScanRequest(source: .fixture(urls))
             }
             reloadExportedDocuments()
+            importSharedInboxIfNeeded()
+            if IntegrationLaunch.consumeOpenScan() {
+                startScan()
+            }
+        }
+        .onOpenURL { url in
+            importSharedInboxIfNeeded()
+            if url.host == "scan" {
+                startScan()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 reloadExportedDocuments()
+                importSharedInboxIfNeeded()
+                if IntegrationLaunch.consumeOpenScan() {
+                    startScan()
+                }
             }
         }
         .onChange(of: state.isEmpty) { _, isEmpty in
@@ -417,6 +431,11 @@ struct MobileMainView: View {
             .id(alert.message)
             .transition(barTransition)
         }
+    }
+
+    private func importSharedInboxIfNeeded() {
+        guard !UITestLaunch.isEnabled else { return }
+        reactor.send(.importSharedInbox)
     }
 
     /// Opens the document camera, or explains how to turn the camera back on.
