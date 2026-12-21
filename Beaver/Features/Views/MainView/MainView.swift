@@ -11,6 +11,7 @@ struct MainView: View {
     @EnvironmentObject private var reactor: BeaverReactor
     @State private var isDropTargeted = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     @ActionBinding(
         BeaverReactor.self,
@@ -47,7 +48,18 @@ struct MainView: View {
     var body: some View {
         presentations(window)
             .focusedSceneObject(reactor)
-            .task { UITestLaunch.prepareWorkspace(reactor: reactor) }
+            .task {
+                UITestLaunch.prepareWorkspace(reactor: reactor)
+                importSharedInboxIfNeeded()
+            }
+            .onOpenURL { _ in
+                importSharedInboxIfNeeded()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    importSharedInboxIfNeeded()
+                }
+            }
             .fileImporter(
                 isPresented: $isFileImporterPresented,
                 allowedContentTypes: FileImportRequest.allowedContentTypes(for: reactor.state.fileImport),
@@ -150,6 +162,11 @@ struct MainView: View {
             images: state.images.count,
             selected: state.selection.count
         )
+    }
+
+    private func importSharedInboxIfNeeded() {
+        guard !UITestLaunch.isEnabled else { return }
+        reactor.send(.importSharedInbox)
     }
 }
 #endif

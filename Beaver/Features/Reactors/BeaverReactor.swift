@@ -15,6 +15,8 @@ final class BeaverReactor: AsyncReactor {
         case chooseCompressPDF
         /// Adds PDFs and images in the given order, skipping ones already listed.
         case addFiles([URL])
+        /// Adds files the Share Extension copied into the App Group inbox.
+        case importSharedInbox
         /// Runs Merge, Split, Convert or Combine on `ids`, or on the targets when `ids` is nil.
         /// Merge, Convert and Combine ask where to save one PDF; Split asks for a folder.
         case perform(DocumentAction, ids: Set<UUID>? = nil)
@@ -273,6 +275,7 @@ final class BeaverReactor: AsyncReactor {
     private let imageService: ImageServiceProtocol
     private let exportService: ExportServiceProtocol
     private let compressPDFFile: PDFCompressor
+    private let sharedInbox: SharedInbox?
     private let securityScopedAccess = SecurityScopedAccess()
     /// The running export, kept so Cancel can stop it.
     private var exportTask: Task<ExportAlert, Never>?
@@ -291,7 +294,8 @@ final class BeaverReactor: AsyncReactor {
         compressPDFFile: @escaping PDFCompressor = { url, mode in
             let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode)
             return data
-        }
+        },
+        sharedInbox: SharedInbox? = SharedInbox.appGroup()
     ) {
         self.state = State()
         self.saveLocationProvider = saveLocationProvider
@@ -299,6 +303,7 @@ final class BeaverReactor: AsyncReactor {
         self.imageService = imageService
         self.exportService = exportService
         self.compressPDFFile = compressPDFFile
+        self.sharedInbox = sharedInbox
     }
 
     func action(_ action: Action) async {
@@ -309,6 +314,8 @@ final class BeaverReactor: AsyncReactor {
             requestFileImport(.compressPDF)
         case .addFiles(let urls):
             await addFiles(urls)
+        case .importSharedInbox:
+            await importSharedInbox()
         case .perform(let documentAction, let ids):
             await perform(documentAction, ids: ids)
         case .exportPages(let id, let pages, let format):
@@ -594,6 +601,21 @@ final class BeaverReactor: AsyncReactor {
         case .splitDestination(let sources):
             guard let directory = urls.first else { return }
             await split(sources, into: directory)
+        }
+    }
+
+    private func importSharedInbox() async {
+        guard let sharedInbox else { return }
+        do {
+            let taken = try SharedInboxImporter.takePending(from: sharedInbox)
+            guard !taken.copies.isEmpty else { return }
+            await addFiles(taken.copies)
+            sharedInbox.remove(taken.originals)
+        } catch {
+            state.exportAlert = ExportAlert(
+                message: DesignSystem.Share.importFailed,
+                isSuccess: false
+            )
         }
     }
 
