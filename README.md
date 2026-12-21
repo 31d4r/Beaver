@@ -71,6 +71,14 @@ To run the project locally:
 The simulator has no camera, so Scan Document is dimmed there and says why; Scan from Photo works
 everywhere.
 
+## Share Extension and Shortcuts
+
+On iPhone, iPad, and Mac, share PDFs or images to Beaver from Files, Mail, or another app. Beaver copies the files into its workspace. The originals are not changed.
+
+Shortcuts can run Merge PDFs, Split PDF, Extract Pages, Compress PDF, Images to PDF, PDF to Images, and Open Files in Beaver. On iPhone and iPad, Scan Document opens Beaver’s camera flow. These actions run on the device. Page numbers start at 1. Limits match MCP: 16 inputs, 200 pages, 100 MiB per file, and 200 MiB combined.
+
+The Share Extension and the app use App Group `group.com.eldartutnjic.PDFHub`. Device builds need that group on the signing team.
+
 ## MCP integration
 
 MCP is available on macOS. In Beaver Settings, enable MCP and approve the background
