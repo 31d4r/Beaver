@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-public enum ContentKind: Sendable, Equatable {
+enum ContentKind: Sendable, Equatable {
     case photograph
     case scannedText
     case blackAndWhiteDocument
@@ -20,7 +20,7 @@ public enum ContentKind: Sendable, Equatable {
     case hybridPDFPage
 }
 
-public enum ProtectedRegionKind: Sendable, Equatable {
+enum ProtectedRegionKind: Sendable, Equatable {
     case text
     case numeric
     case signature
@@ -34,24 +34,24 @@ public enum ProtectedRegionKind: Sendable, Equatable {
     case unknown
 }
 
-public struct ProtectedRegion: Sendable, Equatable {
-    public let bounds: CGRect
-    public let kind: ProtectedRegionKind
+struct ProtectedRegion: Sendable, Equatable {
+    let bounds: CGRect
+    let kind: ProtectedRegionKind
 }
 
-public struct ContentClassification: Sendable, Equatable {
-    public let kind: ContentKind
-    public let confidence: Double
-    public let hasTransparency: Bool
-    public let isTextLike: Bool
-    public let isPhotographLike: Bool
-    public let protectedRegions: [ProtectedRegion]
-    public let entropy: Double
-    public let edgeDensity: Double
+struct ContentClassification: Sendable, Equatable {
+    let kind: ContentKind
+    let confidence: Double
+    let hasTransparency: Bool
+    let isTextLike: Bool
+    let isPhotographLike: Bool
+    let protectedRegions: [ProtectedRegion]
+    let entropy: Double
+    let edgeDensity: Double
 }
 
-public enum ContentClassifier {
-    public static func classify(
+enum ContentClassifier {
+    static func classify(
         _ image: CGImage,
         pdfKind: PDFPageKind? = nil,
         text: RecognizedText? = nil
@@ -158,7 +158,7 @@ public enum ContentClassifier {
         )
     }
 
-    public static func hasTransparency(_ image: CGImage) -> Bool {
+    static func hasTransparency(_ image: CGImage) -> Bool {
         switch image.alphaInfo {
         case .premultipliedLast, .premultipliedFirst, .last, .first:
             return image.alphaInfo != .noneSkipLast

@@ -1,12 +1,12 @@
 import CoreGraphics
 import Foundation
 
-public enum OCRValidator {
-    public static func characterErrorRate(reference: RecognizedText, hypothesis: RecognizedText) -> Double? {
+enum OCRValidator {
+    static func characterErrorRate(reference: RecognizedText, hypothesis: RecognizedText) -> Double? {
         LevenshteinDistance.characterErrorRate(reference: reference.string, hypothesis: hypothesis.string)
     }
 
-    public static func recognizeIfNeeded(_ image: CGImage, isTextLike: Bool) async -> (
+    static func recognizeIfNeeded(_ image: CGImage, isTextLike: Bool) async -> (
         text: RecognizedText?, status: QualityGateOutcome
     ) {
         guard isTextLike else { return (nil, .unsupported) }
@@ -20,7 +20,7 @@ public enum OCRValidator {
         }
     }
 
-    public static func compare(
+    static func compare(
         reference: RecognizedText?,
         candidateImage: CGImage,
         isTextLike: Bool,

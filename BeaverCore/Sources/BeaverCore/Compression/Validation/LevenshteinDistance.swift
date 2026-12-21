@@ -1,7 +1,7 @@
 import Foundation
 
-public enum LevenshteinDistance {
-    public static func distance(_ a: String, _ b: String) -> Int {
+enum LevenshteinDistance {
+    static func distance(_ a: String, _ b: String) -> Int {
         let s = Array(a)
         let t = Array(b)
         if s.isEmpty { return t.count }
@@ -25,7 +25,7 @@ public enum LevenshteinDistance {
 
     /// CER = (substitutions + deletions + insertions) / referenceCharacterCount.
     /// Empty reference is not defined; returns nil.
-    public static func characterErrorRate(reference: String, hypothesis: String) -> Double? {
+    static func characterErrorRate(reference: String, hypothesis: String) -> Double? {
         guard !reference.isEmpty else { return nil }
         return Double(distance(reference, hypothesis)) / Double(reference.count)
     }

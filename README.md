@@ -79,6 +79,10 @@ Shortcuts can run Merge PDFs, Split PDF, Extract Pages, Compress PDF, Images to 
 
 The Share Extension and the app use App Group `group.com.eldartutnjic.PDFHub`. Device builds need that group on the signing team.
 
+## Library
+
+Other Apple-platform apps can import the local `BeaverCore` package and call `BeaverPDF` for merge, split, extract, compress, images to PDF, PDF to images, and scan-from-image. Camera capture stays in the Beaver app. See [docs/BeaverPDF.md](docs/BeaverPDF.md).
+
 ## MCP integration
 
 MCP is available on macOS. In Beaver Settings, enable MCP and approve the background

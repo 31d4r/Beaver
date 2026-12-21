@@ -1,15 +1,15 @@
 import CoreGraphics
 import Foundation
 
-public struct MRCLayers: Sendable {
-    public let mask: BinaryMask
-    public let backgroundLuma: [UInt8]
-    public let foregroundLuma: [UInt8]
-    public let width: Int
-    public let height: Int
-    public let confidence: Double
+struct MRCLayers: Sendable {
+    let mask: BinaryMask
+    let backgroundLuma: [UInt8]
+    let foregroundLuma: [UInt8]
+    let width: Int
+    let height: Int
+    let confidence: Double
 
-    public func reconstructed() -> [UInt8] {
+    func reconstructed() -> [UInt8] {
         var out = [UInt8](repeating: 0, count: width * height)
         for i in 0..<out.count {
             out[i] = mask.pixels[i] == 1 ? foregroundLuma[i] : backgroundLuma[i]
@@ -18,8 +18,8 @@ public struct MRCLayers: Sendable {
     }
 }
 
-public enum MRCSeparator {
-    public static func separate(_ image: CGImage, configuration: SauvolaConfiguration = SauvolaConfiguration())
+enum MRCSeparator {
+    static func separate(_ image: CGImage, configuration: SauvolaConfiguration = SauvolaConfiguration())
         -> MRCLayers?
     {
         guard let luma = LumaImage.make(from: image) else { return nil }
