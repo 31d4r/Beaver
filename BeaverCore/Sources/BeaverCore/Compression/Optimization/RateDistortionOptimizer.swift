@@ -214,33 +214,24 @@ enum RateDistortionOptimizer {
             !classification.isPhotographLike, evaluated < policy.maxCandidates
         {
             if let layers = MRCSeparator.separate(image), layers.confidence >= 0.5 {
-                let longestPixels = max(image.width, image.height)
-                let longestPoints = max(pageSize.width, pageSize.height)
-                let nativeDPI = longestPoints > 0 ? Double(longestPixels) * 72 / Double(longestPoints) : 150
-                for dpi in policy.backgroundDPICandidates where evaluated < policy.maxCandidates {
-                    try Task.checkCancellation()
-                    evaluated += 1
-                    let maxSide = max(32, Int(Double(longestPixels) * dpi / max(nativeDPI, 1)))
-                    do {
-                        let data = try MRCPDFWriter.pagePDF(
-                            layers: layers, pageSize: pageSize, backgroundJPEGQuality: 0.55, text: text)
-                        _ = maxSide
-                        if data.count >= bestData.count { continue }
-                        guard
-                            let reconstructed = MRCComposer.cgImage(
-                                from: layers.reconstructed(), width: layers.width, height: layers.height)
-                        else { continue }
-                        if await accepts(
+                try Task.checkCancellation()
+                evaluated += 1
+                do {
+                    let data = try MRCPDFWriter.pagePDF(
+                        layers: layers, pageSize: pageSize, backgroundJPEGQuality: 0.55, text: text)
+                    if data.count < bestData.count,
+                        let reconstructed = MRCComposer.cgImage(
+                            from: layers.reconstructed(), width: layers.width, height: layers.height),
+                        await accepts(
                             source: image, decoded: reconstructed, classification: classification, text: text,
                             policy: policy, includeOCR: false, sourceLuma: sourceLuma)
-                        {
-                            bestData = data
-                            usedMRC = true
-                            usedFallback = false
-                        }
-                    } catch {
-                        continue
+                    {
+                        bestData = data
+                        usedMRC = true
+                        usedFallback = false
                     }
+                } catch {
+                    // Keep the best JPEG candidate when MRC encoding fails.
                 }
             }
         }

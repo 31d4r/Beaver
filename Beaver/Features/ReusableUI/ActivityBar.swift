@@ -4,15 +4,23 @@ import SwiftUI
 /// Cancel (⌘.) stops it before anything is written.
 struct ActivityBar: View {
     let title: String
+    /// 0…1 when the work reports it; `nil` shows an indeterminate spinner.
+    var fractionCompleted: Double? = nil
     let onCancel: () -> Void
 
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
         HStack(spacing: DesignSystem.Spacing.small) {
-            ProgressView()
-                .controlSize(.small)
-                .accessibilityHidden(true)
+            if let fractionCompleted {
+                ProgressView(value: fractionCompleted)
+                    .frame(width: 72)
+                    .accessibilityHidden(true)
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityHidden(true)
+            }
             Text(title)
                 .font(.callout)
                 .foregroundStyle(.secondary)

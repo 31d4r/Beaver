@@ -82,7 +82,10 @@ struct MainView: View {
         droppableContent
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if let activity = reactor.state.activity {
-                    ActivityBar(title: activity.title) {
+                    ActivityBar(
+                        title: activity.title,
+                        fractionCompleted: reactor.state.activityProgress
+                    ) {
                         reactor.action(.cancelExport)
                     }
                     .transition(barTransition)

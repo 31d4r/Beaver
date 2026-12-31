@@ -27,4 +27,4 @@ These match [BACE.md](BACE.md):
 
 - Digitally signed and encrypted PDFs are not rewritten
 - Merge, split, and extract are PDFKit copies
-- Digital PDFs are not object-stream optimized
+- Compress PDF copies digital and hybrid pages into a new document, rewrites them with PDFKit, and keeps the original when that rewrite is not smaller. Scanned pages use BACE.

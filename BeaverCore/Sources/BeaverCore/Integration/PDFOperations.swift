@@ -65,10 +65,14 @@ public struct PDFOperations: Sendable {
         try writer.savePDFDocument(extracted, to: destination)
     }
 
-    public func compress(url: URL, mode: CompressionMode) async throws -> Data {
+    public func compress(
+        url: URL,
+        mode: CompressionMode,
+        progress: (@Sendable (Double) -> Void)? = nil
+    ) async throws -> Data {
         try validateInputs([url])
         _ = try openPDF(url)
-        let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode)
+        let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode, progress: progress)
         return data
     }
 
