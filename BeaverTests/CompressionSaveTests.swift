@@ -94,7 +94,7 @@ struct CompressionSaveTests {
 
     @Test func compressPDFAsksBeforeSavingAndLeavesTheWorkspaceEmpty() async {
         let folders = MockSaveLocationProvider()
-        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _ in Data() }
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _, _ in Data() }
 
         await reactor.action(.chooseCompressPDF)
 
@@ -116,7 +116,7 @@ struct CompressionSaveTests {
     @Test func cancellingCompressPDFWritesNothing() async {
         let folders = MockSaveLocationProvider()
         folders.saveURL = URL(fileURLWithPath: "/tmp/beaver-tests/should-not-be-written.pdf")
-        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _ in
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { _, _, _ in
             Issue.record("Compression ran after cancel")
             return Data()
         }
@@ -141,7 +141,7 @@ struct CompressionSaveTests {
         let folders = MockSaveLocationProvider()
         folders.saveURL = destination
         let pdf = Data("%PDF-1.4\n".utf8)
-        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { url, mode in
+        let reactor = BeaverReactor(documentSaveLocationProvider: folders) { url, mode, _ in
             #expect(url == TestFixtures.samplePDF)
             #expect(mode == .lossless)
             return pdf

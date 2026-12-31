@@ -18,8 +18,12 @@ public enum BeaverPDF: Sendable {
         try PDFOperations().extract(url: url, pages: pages, to: destination)
     }
 
-    public static func compress(url: URL, mode: CompressionMode = .adaptive) async throws -> Data {
-        try await PDFOperations().compress(url: url, mode: mode)
+    public static func compress(
+        url: URL,
+        mode: CompressionMode = .adaptive,
+        progress: (@Sendable (Double) -> Void)? = nil
+    ) async throws -> Data {
+        try await PDFOperations().compress(url: url, mode: mode, progress: progress)
     }
 
     public static func imagesToPDF(

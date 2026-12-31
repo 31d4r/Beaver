@@ -179,6 +179,8 @@ final class BeaverReactor: AsyncReactor {
         var selection = ItemSelection<UUID>()
         var exportAlert: ExportAlert?
         var activity: Activity?
+        /// 0…1 while Compress PDF reports page progress. `nil` keeps an indeterminate spinner.
+        var activityProgress: Double?
         var isConfirmingRemoveAll = false
         /// What the file importer is for. Kept after dismissal so a late completion still applies.
         var fileImport: FileImportRequest?
@@ -267,7 +269,8 @@ final class BeaverReactor: AsyncReactor {
     @Published private(set) var state: State
 
     /// Reads one PDF and returns compressed PDF bytes. Tests pass a stand-in.
-    typealias PDFCompressor = @Sendable (URL, CompressionMode) async throws -> Data
+    typealias PDFCompressor =
+        @Sendable (URL, CompressionMode, (@Sendable (Double) -> Void)?) async throws -> Data
 
     private let saveLocationProvider: SaveLocationProviding
     /// Where Compress PDF writes: the save panel on the Mac, Beaver's Documents folder on iOS.
@@ -291,8 +294,8 @@ final class BeaverReactor: AsyncReactor {
         documentSaveLocationProvider: SaveLocationProviding = PlatformSaveLocationService.forScans(),
         imageService: ImageServiceProtocol = ImageService(),
         exportService: ExportServiceProtocol = ExportService(),
-        compressPDFFile: @escaping PDFCompressor = { url, mode in
-            let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode)
+        compressPDFFile: @escaping PDFCompressor = { url, mode, progress in
+            let (data, _) = try await BACEEngine().compressPDF(at: url, mode: mode, progress: progress)
             return data
         },
         sharedInbox: SharedInbox? = SharedInbox.appGroup()
@@ -743,12 +746,14 @@ final class BeaverReactor: AsyncReactor {
         _ work: @escaping @Sendable () async -> ExportAlert
     ) async {
         state.activity = activity
+        state.activityProgress = nil
         state.exportAlert = nil
         let task = Task { await work() }
         exportTask = task
         let alert = await task.value
         exportTask = nil
         state.activity = nil
+        state.activityProgress = nil
         state.exportAlert = task.isCancelled && !alert.isSuccess ? nil : alert
     }
 
@@ -793,7 +798,11 @@ final class BeaverReactor: AsyncReactor {
         await runExport(.compressing) {
             do {
                 try Task.checkCancellation()
-                let data = try await compress(source, mode)
+                let data = try await compress(source, mode) { [weak self] fraction in
+                    Task { @MainActor in
+                        self?.state.activityProgress = fraction
+                    }
+                }
                 try Task.checkCancellation()
                 try data.write(to: destination, options: .atomic)
                 return ExportAlert(

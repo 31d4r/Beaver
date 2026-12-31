@@ -409,7 +409,7 @@ struct MobileMainView: View {
                 photoImport = nil
             }
         } else if let activity = state.activity {
-            ProgressOverlay(title: activity.title) {
+            ProgressOverlay(title: activity.title, fractionCompleted: state.activityProgress) {
                 reactor.action(.cancelExport)
             }
         }
